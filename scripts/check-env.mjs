@@ -5,6 +5,7 @@
  * Never prints secret values: only names, yes/no, and database names.
  */
 import pg from "pg";
+import nodemailer from "nodemailer";
 
 const where = process.env.VERCEL_ENV || "local"; // "production" | "preview" | "development" | "local"
 const problems = [];
@@ -61,6 +62,21 @@ if (where === "local" && same(db, parse("PRODUCTION_DATABASE_URL"))) {
   problems.push("DATABASE_URL in .env.local points at the production database. Use the test database locally.");
 }
 
+// 3b. Email sending (verification + password reset)
+const smtpUser = clean(process.env.SMTP_USER);
+const smtpPass = clean(process.env.SMTP_PASSWORD).replace(/\s+/g, "");
+const outbox = where === "local" && clean(process.env.EMAIL_TRANSPORT) === "outbox";
+if (outbox) {
+  report.push("Email: local test mode (emails saved to .outbox, not sent)");
+} else {
+  if (!smtpUser) problems.push("SMTP_USER (the FlightPath Gmail address) is missing.");
+  else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(smtpUser)) problems.push("SMTP_USER is not a valid email address.");
+  if (!smtpPass) problems.push("SMTP_PASSWORD (the Gmail app password) is missing.");
+  else if ((process.env.SMTP_HOST || "smtp.gmail.com") === "smtp.gmail.com" && !/^[a-z]{16}$/i.test(smtpPass))
+    problems.push(`SMTP_PASSWORD doesn't look like a Gmail app password (it should be 16 letters; this one is ${smtpPass.length} characters). Use an app password, not the account's normal password.`);
+  report.push(`SMTP_USER: ${smtpUser ? "set" : "MISSING"} | SMTP_PASSWORD: ${smtpPass ? "set" : "MISSING"}`);
+}
+
 // 4. The database is reachable and the tables exist
 if (db && !problems.length) {
   const client = new pg.Client({ connectionString: db.toString(), connectionTimeoutMillis: 15000 });
@@ -77,6 +93,24 @@ if (db && !problems.length) {
     problems.push(`Could not connect to the database (${e.code || "error"}). Check ${dbVar}.`);
   } finally {
     await client.end().catch(() => {});
+  }
+}
+
+// 5. Gmail accepts the login (no email is sent)
+if (!outbox && smtpUser && smtpPass && !problems.length) {
+  const port = Number(process.env.SMTP_PORT || 465);
+  const t = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.gmail.com", port, secure: port === 465, auth: { user: smtpUser, pass: smtpPass }, connectionTimeout: 15000 });
+  try {
+    await t.verify();
+    report.push("Email login (Gmail): OK");
+  } catch (e) {
+    problems.push(
+      e && e.code === "EAUTH"
+        ? "Gmail rejected the email login. Check SMTP_USER and that SMTP_PASSWORD is a current app password for that account."
+        : `Could not reach the email server (${(e && e.code) || "error"}).`,
+    );
+  } finally {
+    t.close();
   }
 }
 

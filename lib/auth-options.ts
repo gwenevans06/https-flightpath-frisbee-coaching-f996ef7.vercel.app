@@ -10,6 +10,7 @@
  */
 import type { BetterAuthOptions } from "better-auth";
 import pg from "pg";
+import { resetPasswordEmail, sendEmail, verificationEmail } from "./email.ts";
 const { Pool } = pg;
 
 const PRODUCTION_HOST = "flightpath-frisbee-coaching-f996ef7.vercel.app";
@@ -95,10 +96,23 @@ export const authOptions = {
     enabled: true,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    autoSignIn: true,
-    // Email verification will be switched on in a later feature, once an email
-    // service is connected. The demo account is always marked as verified.
-    requireEmailVerification: false,
+    // New accounts must confirm their email before they can log in.
+    // (The test-only demo account is created already verified.)
+    requireEmailVerification: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail(resetPasswordEmail(user.email, user.name, url));
+    },
+    resetPasswordTokenExpiresIn: 60 * 60, // 1 hour, single use
+    revokeSessionsOnPasswordReset: true, // a reset logs the account out everywhere
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    sendOnSignIn: true, // trying to log in while unverified sends a fresh link
+    autoSignInAfterVerification: true,
+    expiresIn: 60 * 60, // 1 hour
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendEmail(verificationEmail(user.email, user.name, url));
+    },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 7, // 7 days

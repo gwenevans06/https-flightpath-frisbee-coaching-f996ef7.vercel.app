@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
+/** Where email-confirmation links send people. */
+const VERIFIED_URL = "/verified";
+
 /** `demo` is only passed in by the server in the test environment (local + previews), never on the live site. */
 export default function AuthForm({ mode, demo }: { mode: "login" | "signup"; demo?: { email: string; password: string } }) {
   const router = useRouter();
@@ -12,7 +15,17 @@ export default function AuthForm({ mode, demo }: { mode: "login" | "signup"; dem
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // "checkEmail": account created, waiting for the verification link.
+  // "unverified": tried to log in before confirming the email.
+  const [notice, setNotice] = useState<"" | "checkEmail" | "unverified">("");
+  const [resent, setResent] = useState("");
   const isSignup = mode === "signup";
+
+  async function resend() {
+    setResent("sending");
+    await authClient.sendVerificationEmail({ email: email.trim(), callbackURL: VERIFIED_URL });
+    setResent("sent");
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,19 +41,64 @@ export default function AuthForm({ mode, demo }: { mode: "login" | "signup"; dem
           name: String(f.get("name")).trim(),
           email: email.trim(),
           password,
+          callbackURL: VERIFIED_URL,
         })
-      : await authClient.signIn.email({ email: email.trim(), password });
+      : await authClient.signIn.email({
+          email: email.trim(),
+          password,
+          // Better Auth sends successful logins here, and also uses it in the fresh
+          // confirmation link it emails when an unverified account tries to log in.
+          callbackURL: "/dashboard",
+        });
     if (error) {
       setBusy(false);
+      if (error.code === "EMAIL_NOT_VERIFIED") {
+        setNotice("unverified");
+        return;
+      }
       setError(friendly(error, isSignup));
+      return;
+    }
+    if (isSignup) {
+      // New accounts must confirm their email before logging in.
+      setBusy(false);
+      setNotice("checkEmail");
       return;
     }
     router.push("/dashboard");
     router.refresh();
   }
 
+  if (notice === "checkEmail") {
+    return (
+      <div className="notice" role="status">
+        <h2>Check your email</h2>
+        <p>
+          We sent a link to <strong>{email.trim()}</strong>. Click it to confirm your email address and finish creating your account.
+          The link expires in 1 hour.
+        </p>
+        <p className="note">Can&rsquo;t find it? Check your spam or promotions folder.</p>
+        <p className="row">
+          <button type="button" className="btn ghost" onClick={resend} disabled={resent === "sending"}>
+            {resent === "sent" ? "Sent again" : resent === "sending" ? "Sending..." : "Send the link again"}
+          </button>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <>
+      {notice === "unverified" && (
+        <div className="mistake notice-inline" role="alert">
+          <p>
+            <strong>Please confirm your email first.</strong> We&rsquo;ve just sent a new confirmation link to {email.trim()}. Click it, then come back and log in.
+          </p>
+          <button type="button" className="btn ghost" onClick={resend} disabled={resent === "sending"}>
+            {resent === "sent" ? "Sent again" : resent === "sending" ? "Sending..." : "Send another link"}
+          </button>
+        </div>
+      )}
       <form className="book" onSubmit={onSubmit} noValidate={false}>
         {isSignup && (
           <label>
@@ -71,6 +129,11 @@ export default function AuthForm({ mode, demo }: { mode: "login" | "signup"; dem
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
+        {!isSignup && (
+          <p className="forgot">
+            <Link href="/forgot-password">Forgot your password?</Link>
+          </p>
+        )}
         {isSignup && (
           <label>
             Confirm password

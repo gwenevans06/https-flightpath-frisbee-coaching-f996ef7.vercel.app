@@ -36,7 +36,8 @@ async function main() {
     return;
   }
   // Always verified, password always reset to the known demo password.
-  const auth = betterAuth(authOptions);
+  // Don't email the demo address: the demo account is marked verified below.
+  const auth = betterAuth({ ...authOptions, emailVerification: { ...authOptions.emailVerification, sendOnSignUp: false } });
   const ctx = await auth.$context;
   const { email, password, name } = DEMO_ACCOUNT;
   const existing = await pool.query<{ id: string }>('select id from "user" where email = $1', [email]);

@@ -22,3 +22,6 @@ npm-debug.log*
 
 # Private notes with secret values to copy into Vercel
 /.secrets/
+
+# Emails saved locally instead of sent (automated tests only)
+/.outbox/
