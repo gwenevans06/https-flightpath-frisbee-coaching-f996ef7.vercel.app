@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FlightPath: Frisbee throwing form coaching</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#E4EFF5;--paper:#F8FBFC;--ink:#0F2A3F;--muted:#47606F;--grass:#2E6B4A;--disc:#FFC22E;--line:#BFD3DF;--field:#D3E7DA;--field2:#C5DFCE;
+--head:'Bricolage Grotesque','Trebuchet MS',system-ui,sans-serif;--body:'Literata',Georgia,serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky:#0B1D2B;--paper:#112A3D;--ink:#E8F2F8;--muted:#A3BBCA;--grass:#73CB9E;--line:#2A4A61;--field:#143A2D;--field2:#10322A;color-scheme:dark}}
+:root[data-theme="dark"]{--sky:#0B1D2B;--paper:#112A3D;--ink:#E8F2F8;--muted:#A3BBCA;--grass:#73CB9E;--line:#2A4A61;--field:#143A2D;--field2:#10322A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--sky);color:var(--ink);font:400 1.0625rem/1.65 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.05;margin:0;letter-spacing:-.02em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--grass);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-top:1.25rem;padding-bottom:1.25rem}
+.logo{display:flex;align-items:center;gap:.6rem;font:800 1.4rem var(--head);text-decoration:none;letter-spacing:-.03em}
+nav{display:flex;gap:1.4rem;font:500 .95rem var(--head)}
+nav a{text-decoration:none;padding:.3rem 0;border-bottom:2px solid transparent}
+nav a:hover{border-color:var(--grass)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start;padding:clamp(1.5rem,5vw,3.5rem) 0 clamp(2.5rem,6vw,5rem)}
+.hero h1{font-size:clamp(2.4rem,5.4vw,4.4rem);font-weight:800}
+.hero p.lede{font-size:1.15rem;max-width:34ch;margin:1.25rem 0 1.75rem;color:var(--muted)}
+.btn{display:inline-block;background:var(--ink);color:var(--sky);font:700 1rem var(--head);padding:.85rem 1.4rem;border-radius:999px;text-decoration:none}
+.btn:hover{background:var(--grass);color:#fff}
+.sim{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:1rem;display:grid;gap:.9rem}
+.sim svg{width:100%;height:auto;display:block;border-radius:12px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.25rem;align-items:end}
+.controls label,.controls legend{font:700 .9rem var(--head);display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.25rem;padding:0}
+.controls output{font-weight:500;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--grass);height:1.6rem}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.seg{display:flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{flex:1;font:700 .9rem var(--head);padding:.45rem .5rem;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--sky)}
+.throwbtn{grid-column:1/-1;font:700 1rem var(--head);background:var(--disc);color:#0F2A3F;border:2px solid #0F2A3F;border-radius:999px;padding:.7rem 1rem;cursor:pointer}
+.throwbtn:hover{filter:brightness(1.06)}
+.read{margin:0;font-size:.98rem;min-height:3.3em}
+.read strong{font-family:var(--head)}
+section{padding:clamp(2.5rem,6vw,4.5rem) 0}
+section.alt{background:var(--paper);border-block:1px solid var(--line)}
+h2{font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:800;max-width:20ch}
+.sub{max-width:52ch;color:var(--muted);margin:.9rem 0 2rem}
+[role=tablist]{display:flex;gap:1.5rem;border-bottom:1px solid var(--line);margin-bottom:1.75rem;overflow-x:auto}
+[role=tab]{font:700 1.1rem var(--head);background:none;border:0;border-bottom:4px solid transparent;color:var(--muted);padding:.6rem 0;cursor:pointer;margin-bottom:-1px}
+[role=tab][aria-selected=true]{color:var(--ink);border-color:var(--grass)}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,3rem)}
+.panel[hidden]{display:none}
+.panel h3{font-size:1.25rem;margin-bottom:.6rem}
+.panel ol{margin:0;padding-left:1.25rem}
+.panel li{margin-bottom:.7rem;padding-left:.25rem}
+.mistake{border-left:4px solid var(--disc);padding:.2rem 0 .2rem 1rem;margin-top:1.5rem}
+details{border-top:1px solid var(--line);padding:1rem 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{font:700 1.2rem var(--head);cursor:pointer;display:flex;justify-content:space-between;gap:1rem;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:1.5rem;line-height:1;color:var(--grass)}
+details[open] summary::after{content:"\2212"}
+summary small{font:500 .95rem var(--body);color:var(--muted);margin-left:auto;align-self:center}
+details p{margin:.7rem 0 0;max-width:62ch}
+.drills{max-width:820px}
+.steps{max-width:62ch;padding-left:1.25rem;margin:0 0 2.5rem}.steps li{margin-bottom:.6rem}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}.plans>div{border-top:4px solid var(--grass);padding-top:.8rem}.plans h3{font-size:1.2rem;margin-bottom:.4rem}.plans p{margin:0}
+form.book{display:grid;gap:1rem;max-width:560px}form.book label{display:grid;gap:.3rem;font:700 .9rem var(--head)}form.book input,form.book select,form.book textarea{font:400 1rem var(--body);padding:.65rem .8rem;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}form.book button{justify-self:start;border:0;cursor:pointer}
+@media (max-width:820px){.plans{grid-template-columns:1fr}}
+footer{padding:2.5rem 0 3rem;color:var(--muted);font-size:.95rem}
+footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media (max-width:820px){.hero,.panel{grid-template-columns:1fr}nav{gap:1rem}.controls{grid-template-columns:1fr}summary small{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#top" id="top">
+    <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path d="M3 27C8 8 20 4 33 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5"/><ellipse cx="31" cy="6" rx="6" ry="2.8" fill="#FFC22E" stroke="currentColor" stroke-width="2" transform="rotate(-12 31 6)"/></svg>
+    FlightPath
+  </a>
+  <nav aria-label="Main"><a href="#simulator">Simulator</a><a href="#throws">Throws</a><a href="#coaching">Coaching</a><a href="#book">Book</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero" id="simulator">
+  <div>
+    <h1>Better throwing form, coached one-on-one.</h1>
+    <p class="lede">I coach players on the backhand, forehand, and hammer. Try the simulator to see how release angle and power bend a flight, then book a session to fix your own throw.</p>
+    <a class="btn" href="#book">Book a session</a>
+  </div>
+  <div class="sim">
+    <svg id="field" viewBox="0 0 800 420" role="img" aria-label="Top-down view of a field showing the flight path of a disc toward a target ring">
+      <defs><pattern id="stripes" width="800" height="70" patternUnits="userSpaceOnUse"><rect width="800" height="35" fill="var(--field)"/><rect y="35" width="800" height="35" fill="var(--field2)"/></pattern></defs>
+      <rect width="800" height="420" fill="url(#stripes)"/>
+      <g fill="none" stroke="var(--grass)" stroke-width="3"><circle cx="400" cy="110" r="34" opacity=".9"/><circle cx="400" cy="110" r="16" opacity=".9"/></g>
+      <text x="400" y="62" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="15" fill="var(--ink)">Target</text>
+      <circle cx="400" cy="392" r="9" fill="var(--ink)"/>
+      <path id="preview" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" opacity=".55"/>
+      <path id="trail" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+      <g id="disc"><ellipse rx="15" ry="6.5" fill="#FFC22E" stroke="#0F2A3F" stroke-width="2.5"/><ellipse rx="7" ry="2.5" fill="none" stroke="#0F2A3F" stroke-width="1.5"/></g>
+    </svg>
+    <div class="controls">
+      <fieldset><legend>Throw</legend><div class="seg" id="type"><button type="button" aria-pressed="true" data-t="backhand">Backhand</button><button type="button" aria-pressed="false" data-t="forehand">Forehand</button></div></fieldset>
+      <div><label for="power">Power <output id="pOut"></output></label><input type="range" id="power" min="3" max="10" step="0.5" value="6.5"></div>
+      <div style="grid-column:1/-1"><label for="angle">Release angle <output id="aOut"></output></label><input type="range" id="angle" min="-20" max="20" step="1" value="6"></div>
+      <button class="throwbtn" id="go" type="button">Throw it</button>
+    </div>
+    <p class="read" id="read" aria-live="polite"></p>
+  </div>
+</div>
+
+<section class="alt" id="throws"><div class="wrap">
+  <h2>The three throws I coach</h2>
+  <p class="sub">These are the cues I start with in every session. Work through them in order and fix the first one that feels off.</p>
+  <div role="tablist" aria-label="Throw types">
+    <button role="tab" id="tab-backhand" aria-controls="p-backhand" aria-selected="true">Backhand</button>
+    <button role="tab" id="tab-forehand" aria-controls="p-forehand" aria-selected="false" tabindex="-1">Forehand</button>
+    <button role="tab" id="tab-hammer" aria-controls="p-hammer" aria-selected="false" tabindex="-1">Hammer</button>
+  </div>
+  <div class="panel" id="p-backhand" role="tabpanel" aria-labelledby="tab-backhand">
+    <div><h3>Grip</h3><p>Index finger along the rim, thumb on top, remaining fingers curled under the edge. Hold it firmly enough that it doesn’t slip, loosely enough that your wrist can snap.</p>
+    <div class="mistake"><strong>Common mistake:</strong> throwing with only the arm. If your back foot never pivots, the disc wobbles and floats.</div></div>
+    <div><h3>Cues</h3><ol><li>Turn your shoulders to the target before you reach back.</li><li>Step out with the foot opposite your throwing arm, toes pointing at the target.</li><li>Pull the disc across your chest with the elbow leading, not the hand.</li><li>Snap the wrist at the end and finish with your fingers pointing where the disc should go.</li></ol></div>
+  </div>
+  <div class="panel" id="p-forehand" role="tabpanel" aria-labelledby="tab-forehand" hidden>
+    <div><h3>Grip</h3><p>Index and middle fingers together under the rim, thumb on top, pinching the edge. Your fingers steer and your wrist supplies the spin.</p>
+    <div class="mistake"><strong>Common mistake:</strong> letting the elbow flare out. It tips the nose up and the disc floats short of the target.</div></div>
+    <div><h3>Cues</h3><ol><li>Stand side-on to the target with your elbow close to your ribs.</li><li>Lead with the elbow, then whip the forearm through.</li><li>Keep the wrist loose until the moment of release.</li><li>Finish with your throwing hand pointing at the target.</li></ol></div>
+  </div>
+  <div class="panel" id="p-hammer" role="tabpanel" aria-labelledby="tab-hammer" hidden>
+    <div><h3>Grip</h3><p>Hold it like a forehand, but with the disc raised above your shoulder and tilted about 45 degrees. The disc flips over in flight, so a clean tilt at release matters more than power.</p>
+    <div class="mistake"><strong>Common mistake:</strong> releasing too early. The disc tumbles and drops instead of gliding.</div></div>
+    <div><h3>Cues</h3><ol><li>Reach back behind your head, elbow bent, disc tilted.</li><li>Step toward the target and rotate your torso as you bring the elbow forward.</li><li>Chop down and forward, snapping the wrist at release.</li><li>Aim higher than feels natural. The disc arcs, then drops.</li></ol></div>
+  </div>
+</div></section>
+
+<section id="coaching"><div class="wrap">
+  <h2>How coaching works</h2>
+  <p class="sub">Most throwing problems come from one or two habits. The goal of every session is to find yours and replace it.</p>
+  <ol class="steps"><li>Send me a short phone video of your throw, from the side and from behind.</li><li>I review it and pick the first thing to fix.</li><li>We work on it together in a session, in person or over video.</li><li>You leave with two or three drills to repeat, and we check your progress next time.</li></ol>
+  <div class="plans">
+    <div><h3>Video form check</h3><p>Send a video and get written feedback with the cues to work on.</p></div>
+    <div><h3>One-on-one session</h3><p>A live session focused on one throw, with drills you can take home.</p></div>
+    <div><h3>Ongoing coaching</h3><p>Regular sessions with progress checks, for players working toward a specific goal.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="drills"><div class="wrap drills">
+  <h2>Drills I assign between sessions</h2>
+  <p class="sub">Each drill isolates one part of the throw, so the work you do on your own keeps building on what we cover together.</p>
+  <details open><summary>Pivot drill <small>5 minutes</small></summary><p>Stand with your feet shoulder-width apart and take slow backhands at a target 10 meters away. Pivot on the back foot every time. If the disc doesn’t spin cleanly, shorten the reach and slow down.</p></details>
+  <details><summary>Kneeling throws <small>5 minutes</small></summary><p>Kneel on both knees and throw to a partner 8 meters away. With your legs out of the throw, you can feel how much the wrist and forearm contribute to spin.</p></details>
+  <details><summary>Hyzer line drill <small>10 minutes</small></summary><p>Throw ten backhands at a cone 20 meters away with a slight hyzer, then ten flat. Mark where each one lands. The gap between the two groups shows how much release angle changes your flight.</p></details>
+  <details><summary>Fifteen-meter catch <small>10 minutes</small></summary><p>Throw twenty discs to a partner at 15 meters, aiming for chest height. Your partner calls out whether each one arrived high, low, or flat. Adjust your release one cue at a time.</p></details>
+</div></section>
+
+<section id="book"><div class="wrap">
+  <h2>Book a session</h2>
+  <p class="sub">Tell me which throw you want to work on and I’ll reply with available times.</p>
+  <form class="book" id="bookForm">
+    <label>Your name<input name="name" required autocomplete="name"></label>
+    <label>Throw to work on<select name="throw"><option>Backhand</option><option>Forehand</option><option>Hammer</option><option>Not sure yet</option></select></label>
+    <label>Experience<select name="level"><option>Just starting out</option><option>Play casually</option><option>Play competitively</option></select></label>
+    <label>What isn’t working?<textarea name="notes" rows="4" placeholder="For example: my backhand floats up and to the right."></textarea></label>
+    <button class="btn" type="submit">Send request</button>
+  </form>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span>FlightPath: frisbee throwing coaching.</span><span><a href="#book">Book a session</a></span></div></footer>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var type='backhand',busy=false,raf;
+var P=$('preview'),T=$('trail'),D=$('disc'),pw=$('power'),an=$('angle');
+var SX=400,SY=392,TX=400,TY=110,M=8;
+function geom(){
+  var L=40+parseFloat(pw.value)*28, a=+an.value, dir=type==='backhand'?-1:1;
+  var drift=dir*a*L*0.012;
+  return {L:L,a:a,drift:drift,d:'M'+SX+','+SY+' C'+(SX+drift*0.08)+','+(SY-L*0.45)+' '+(SX+drift*0.55)+','+(SY-L*0.8)+' '+(SX+drift)+','+(SY-L)+'',ex:SX+drift,ey:SY-L};
+}
+function place(p,len){
+  var pt=P.getPointAtLength(len),q=P.getPointAtLength(Math.max(0,len-2));
+  var ang=Math.atan2(pt.y-q.y,pt.x-q.x)*180/Math.PI;
+  D.setAttribute('transform','translate('+pt.x+' '+pt.y+') rotate('+(ang*0.15)+')');
+}
+function text(g){
+  var dx=(g.ex-TX)/M,dy=(TY-g.ey)/M;
+  var a=Math.abs(g.a);
+  $('aOut').textContent=a<1?'flat':a+'\u00B0 '+(g.a>0?'hyzer':'anhyzer');
+  $('pOut').textContent=Math.round(g.L/M)+' m';
+  var side=Math.abs(dx)<2?'':Math.abs(Math.round(dx))+' m '+(dx<0?'left':'right');
+  var len=Math.abs(dy)<2?'':Math.abs(Math.round(dy))+' m '+(dy>0?'short':'long');
+  var res=(!side&&!len)?'<strong>On target.</strong> ':'<strong>Lands '+[len,side].filter(Boolean).join(', ')+' of the target.</strong> ';
+  var hint=a>=14?'Steep angles bend the flight hard, so use them when you need to curve around a defender.':a<1?'A flat release flies straightest, but any wrist wobble shows up as drift.':'A little hyzer keeps the disc stable and gives it a gentle curve.';
+  $('read').innerHTML=res+hint;
+}
+function update(){
+  cancelAnimationFrame(raf);busy=false;
+  var g=geom();P.setAttribute('d',g.d);T.setAttribute('d','');
+  place(null,0);text(g);
+}
+function fly(){
+  if(busy)return;var g=geom(),len=P.getTotalLength();
+  T.setAttribute('d',g.d);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){T.style.strokeDasharray='';place(null,len);return}
+  busy=true;T.style.strokeDasharray=len;
+  var t0=null,dur=1500;
+  (function step(t){
+    if(t0===null)t0=t;var k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,2);
+    T.style.strokeDashoffset=len*(1-e);place(null,len*e);
+    if(k<1)raf=requestAnimationFrame(step);else{busy=false;T.style.strokeDasharray=''}
+  })(performance.now());
+}
+pw.addEventListener('input',update);an.addEventListener('input',update);$('go').addEventListener('click',function(){update();fly()});
+$('type').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;type=b.dataset.t;
+  [].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});update();
+});
+update();
+var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+function sel(t){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;$(x.getAttribute('aria-controls')).hidden=!on})}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){sel(t)});
+  t.addEventListener('keydown',function(e){
+    var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!n)return;
+    var x=tabs[(i+n+tabs.length)%tabs.length];sel(x);x.focus();
+  });
+});
+})();
+</script>
+<script>
+(function(){
+var COACH_EMAIL='coach@example.com';
+document.getElementById('bookForm').addEventListener('submit',function(e){
+  e.preventDefault();var f=new FormData(this);
+  var body='Name: '+f.get('name')+'\nThrow: '+f.get('throw')+'\nExperience: '+f.get('level')+'\n\n'+f.get('notes');
+  location.href='mailto:'+COACH_EMAIL+'?subject='+encodeURIComponent('FlightPath session request')+'&body='+encodeURIComponent(body);
+});
+})();
+</script>
+</body>
+</html>
