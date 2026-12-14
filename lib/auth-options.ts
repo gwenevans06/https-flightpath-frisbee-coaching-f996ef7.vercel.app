@@ -31,9 +31,11 @@ export function databaseUrl() {
       : process.env.VERCEL_ENV === "preview"
         ? process.env.PREVIEW_DATABASE_URL
         : process.env.DATABASE_URL;
-  if (!raw) return undefined;
+  // Ignore accidental spaces or quote marks around a pasted value.
+  const cleaned = raw?.trim().replace(/^(['"])([\s\S]*)\1$/, "$2").trim();
+  if (!cleaned) return undefined;
   // Keep today's strict TLS behavior explicit (silences a pg deprecation warning).
-  const url = new URL(raw);
+  const url = new URL(cleaned);
   if (url.searchParams.get("sslmode") === "require") url.searchParams.set("sslmode", "verify-full");
   return url.toString();
 }
