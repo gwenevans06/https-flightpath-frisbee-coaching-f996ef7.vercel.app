@@ -147,3 +147,7 @@ nav a{white-space:nowrap}
 header .wrap{flex-wrap:wrap;row-gap:.35rem}
 nav{flex-wrap:wrap;row-gap:.1rem}
 .badge[data-plan=player],.badge[data-plan=pro]{background:var(--grass);border-color:var(--grass);color:#fff}
+/* Locked lesson: "Already a member? Log in" next to the upgrade button (logged-out visitors only). */
+.gatelogin{display:inline-block;margin-left:1rem;font-size:.95rem;color:var(--muted)}
+.gatelogin a{font-weight:600;color:var(--grass)}
+@media (max-width:820px){.gatelogin{display:block;margin:.6rem 0 0}}

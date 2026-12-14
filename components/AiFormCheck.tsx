@@ -105,7 +105,7 @@ function Feedback({ text }: { text: string }) {
 }
 
 export default function AiFormCheck() {
-  const { tier } = useTier();
+  const { tier, signedIn } = useTier();
   const [throwType, setThrowType] = useState("Backhand");
   const [hand, setHand] = useState("Right");
   const [frames, setFrames] = useState<Blob[]>([]);
@@ -232,6 +232,11 @@ export default function AiFormCheck() {
         </ul>
         <p className="note gate" id="aiGate" hidden={!locked}>
           The AI form check is part of Player and Pro. <a href="#membership">See membership</a>
+          {!signedIn && (
+            <>
+              {" "}&middot; Already a member? <a href="/login">Log in</a>
+            </>
+          )}
         </p>
       </div>
       <div className="aipanel" id="aiPanel" inert={locked}>

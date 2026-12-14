@@ -1,8 +1,9 @@
 import AiFormCheck from "@/components/AiFormCheck";
 import BookForm from "@/components/BookForm";
 import Simulator from "@/components/Simulator";
-import ThrowTabs from "@/components/ThrowTabs";
-import { PreviewBar, TierProvider } from "@/components/TierProvider";
+import ThrowLessons from "@/components/ThrowLessons";
+import { TierProvider } from "@/components/TierProvider";
+import { getMembership } from "@/lib/membership";
 
 // Paste your payment links here (for example a Stripe Payment Link) to turn the buttons into "Join".
 // (Stripe checkout will replace this in a later feature.)
@@ -20,10 +21,11 @@ function JoinButton({ plan }: { plan: "player" | "pro" }) {
 
 const label = { fontFamily: "Bricolage Grotesque, sans-serif", fontWeight: 700, fontSize: 15, fill: "var(--ink)", textAnchor: "middle" } as const;
 
-export default function Home() {
+export default async function Home() {
+  // Membership is read on the server from the visitor's account; paid lessons are only sent if allowed.
+  const membership = await getMembership();
   return (
-    <TierProvider>
-      <PreviewBar />
+    <TierProvider tier={membership.tier} signedIn={membership.signedIn}>
 
       <main>
         <div className="wrap hero" id="simulator">
@@ -122,7 +124,7 @@ export default function Home() {
           <div className="wrap">
             <h2>The three throws I coach</h2>
             <p className="sub">These are the cues I start with in every session. Work through them in order and fix the first one that feels off.</p>
-            <ThrowTabs />
+            <ThrowLessons membership={membership} />
           </div>
         </section>
 
