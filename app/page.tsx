@@ -47,6 +47,10 @@ export default function Home() {
       <main>
         <div className="wrap hero" id="simulator">
           <div>
+            <p className="byline">
+              <span className="dot" aria-hidden="true"></span>
+              <span><strong>Gwen Evans</strong> &middot; Founder &amp; head coach</span>
+            </p>
             <h1>Better throwing form, coached one-on-one.</h1>
             <p className="lede">
               I coach players on the backhand, forehand, and hammer. Try the simulator to see how release angle and power bend a flight, then book a session to fix your own throw.
@@ -210,7 +214,7 @@ export default function Home() {
 
       <footer>
         <div className="wrap">
-          <span>FlightPath: frisbee throwing coaching.</span>
+          <span>FlightPath: frisbee throwing coaching. Founded and coached by Gwen Evans. &copy; 2026 Gwen Evans.</span>
           <span><a href="#book">Book a session</a></span>
         </div>
       </footer>

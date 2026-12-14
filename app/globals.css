@@ -120,3 +120,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 /* From the original file's first <style> block: make the hidden attribute always win, and keep images inside their containers. */
 img{max-width:100%}
 [hidden]:not([hidden=until-found i]){display:none!important}
+/* Founder byline in the hero (added with the Gwen Evans name feature). */
+.byline{display:flex;align-items:center;gap:.6rem;margin:0 0 1.1rem;font:500 1rem var(--head);color:var(--muted);letter-spacing:-.005em}
+.byline strong{font-weight:700;color:var(--grass)}
+.byline .dot{flex:none;width:1.1rem;height:.5rem;border-radius:50%;background:var(--disc);border:2px solid var(--ink);transform:rotate(-12deg)}

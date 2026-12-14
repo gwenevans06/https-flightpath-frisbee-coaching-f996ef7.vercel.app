@@ -3,8 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "FlightPath: Frisbee throwing form coaching",
+  authors: [{ name: "Gwen Evans" }],
+  creator: "Gwen Evans",
   description:
-    "FlightPath is a frisbee coaching website for backhand, forehand and hammer throws. Try a throw simulator, see illustrated grips and flight paths, read form cues and drills, book a coaching session, and get automated form feedback on a throw video.",
+    "FlightPath, founded by coach Gwen Evans, is a frisbee coaching website for backhand, forehand and hammer throws. Try a throw simulator, see illustrated grips and flight paths, read form cues and drills, book a coaching session, and get automated form feedback on a throw video.",
 };
 
 export const viewport: Viewport = {
