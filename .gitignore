@@ -1,0 +1,21 @@
+# dependencies
+/node_modules
+
+# Next.js build output
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Secrets: never commit these. Put API keys in .env.local
+.env
+.env*.local
+.env.development
+.env.production
+
+# Vercel
+.vercel
+
+# OS / editor
+.DS_Store
+npm-debug.log*
