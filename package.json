@@ -6,15 +6,21 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:setup": "node --env-file=.env.local scripts/db-setup.ts",
+    "db:setup:production": "DB_TARGET=production node --env-file=.env.local scripts/db-setup.ts",
+    "prebuild": "node --env-file-if-exists=.env.local scripts/check-env.mjs"
   },
   "dependencies": {
+    "better-auth": "^1.7.30",
     "next": "^16.5.1",
+    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "typescript": "^7.0.2"

@@ -130,3 +130,20 @@ img{max-width:100%}
   header .wrap{flex-wrap:wrap;row-gap:.35rem}
   nav{flex-wrap:wrap;column-gap:1.1rem;row-gap:.1rem}
 }
+/* Login, sign-up and dashboard pages: reuse the site's section, form and button styles. */
+.authpage h1{font-size:clamp(1.9rem,3.6vw,2.8rem);font-weight:800;max-width:20ch}
+.authpage form.book{margin-top:.5rem}
+.authpage .mistake{margin:0}
+.authswitch{margin:1.5rem 0 0}
+.authswitch a{font-weight:600;color:var(--grass)}
+.demo{max-width:560px;margin-top:1.75rem;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--paper);display:grid;gap:.7rem;justify-items:start}
+.demo p{margin:0}
+.demo code{font:600 .92em var(--head);background:var(--sky);padding:.05rem .35rem;border-radius:6px}
+.demo .btn.ghost{margin-left:0}
+.authactions{margin-top:2.5rem}
+.authactions .btn.ghost{margin-left:0}
+/* Keep each menu link on one line; if the menu runs out of room it wraps as a whole (only happens on narrow screens). */
+nav a{white-space:nowrap}
+header .wrap{flex-wrap:wrap;row-gap:.35rem}
+nav{flex-wrap:wrap;row-gap:.1rem}
+.badge[data-plan=player],.badge[data-plan=pro]{background:var(--grass);border-color:var(--grass);color:#fff}

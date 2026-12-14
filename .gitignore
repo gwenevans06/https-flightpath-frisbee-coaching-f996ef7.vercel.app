@@ -19,3 +19,6 @@ next-env.d.ts
 # OS / editor
 .DS_Store
 npm-debug.log*
+
+# Private notes with secret values to copy into Vercel
+/.secrets/
