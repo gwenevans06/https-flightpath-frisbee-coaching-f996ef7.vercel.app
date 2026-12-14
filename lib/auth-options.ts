@@ -50,9 +50,23 @@ export const pool =
   });
 globalForDb.flightpathPool = pool;
 
+/**
+ * The live website. The public Pro demo account only exists in the TEST environment
+ * (your computer and Vercel previews), never in production.
+ */
+export const IS_PRODUCTION = process.env.VERCEL_ENV === "production" || process.env.DB_TARGET === "production";
+export const DEMO_ENABLED = !IS_PRODUCTION;
+
 /** Membership levels, matching the site's Visitor / Player / Pro tiers. */
 export const PLANS = ["visitor", "player", "pro"] as const;
 export type Plan = (typeof PLANS)[number];
+
+export const DEMO_ACCOUNT = {
+  name: "Demo Player",
+  email: "demo@demo.com",
+  password: "password123!",
+  plan: "pro" as Plan, // full paid access
+};
 
 export const authOptions = {
   appName: "FlightPath",
@@ -62,6 +76,14 @@ export const authOptions = {
       // Set by the server only (input: false), so nobody can give themselves Pro at sign-up.
       // Stripe checkout will update it in a later feature.
       plan: { type: "string", required: false, defaultValue: "visitor", input: false },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        // On the live site, nobody may register the demo email address.
+        before: async (user) => (IS_PRODUCTION && user.email.toLowerCase() === DEMO_ACCOUNT.email ? false : undefined),
+      },
     },
   },
   baseURL: {
@@ -84,9 +106,3 @@ export const authOptions = {
   },
 } satisfies BetterAuthOptions;
 
-export const DEMO_ACCOUNT = {
-  name: "Demo Player",
-  email: "demo@demo.com",
-  password: "password123!",
-  plan: "pro" as Plan, // full paid access
-};

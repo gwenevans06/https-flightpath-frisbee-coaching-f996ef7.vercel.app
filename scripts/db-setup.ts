@@ -7,7 +7,7 @@
  */
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
-import { authOptions, databaseUrl, DEMO_ACCOUNT, pool } from "../lib/auth-options.ts";
+import { authOptions, databaseUrl, DEMO_ACCOUNT, DEMO_ENABLED, pool } from "../lib/auth-options.ts";
 
 async function main() {
   const url = databaseUrl();
@@ -25,7 +25,17 @@ async function main() {
     console.log("Tables are already up to date.");
   }
 
-  // 2. Demo account (always verified, password always reset to the known demo password)
+  // 2. Demo account: TEST environment only. Never created in production.
+  if (!DEMO_ENABLED) {
+    const found = await pool.query('select 1 from "user" where email = $1', [DEMO_ACCOUNT.email]);
+    console.log(
+      found.rowCount
+        ? "WARNING: a demo account exists in PRODUCTION. It was not changed; tell Claude so it can be reviewed."
+        : "Skipping the demo account (it only exists in the test environment).",
+    );
+    return;
+  }
+  // Always verified, password always reset to the known demo password.
   const auth = betterAuth(authOptions);
   const ctx = await auth.$context;
   const { email, password, name } = DEMO_ACCOUNT;

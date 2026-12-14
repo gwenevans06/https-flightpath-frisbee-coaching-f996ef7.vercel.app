@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
-const DEMO = { email: "demo@demo.com", password: "password123!" };
-
-export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
+/** `demo` is only passed in by the server in the test environment (local + previews), never on the live site. */
+export default function AuthForm({ mode, demo }: { mode: "login" | "signup"; demo?: { email: string; password: string } }) {
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -97,17 +96,17 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
         )}
       </p>
 
-      {!isSignup && (
+      {!isSignup && demo && (
         <div className="demo">
           <p>
-            <strong>Just looking around?</strong> Use the demo account: <code>{DEMO.email}</code> / <code>{DEMO.password}</code>
+            <strong>Just looking around?</strong> Use the demo account: <code>{demo.email}</code> / <code>{demo.password}</code>
           </p>
           <button
             type="button"
             className="btn ghost"
             onClick={() => {
-              setEmail(DEMO.email);
-              setPassword(DEMO.password);
+              setEmail(demo.email);
+              setPassword(demo.password);
             }}
           >
             Fill in demo account
