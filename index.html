@@ -1,9 +1,11 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FlightPath: Frisbee throwing form coaching</title>
+<meta name="claude:search" content="FlightPath is a frisbee coaching website for backhand, forehand and hammer throws. Visitors can try a throw simulator that bends a disc's flight, see illustrated grips and flight paths, read form cues and drills, book a coaching session, unlock fault fixes and drill plans by membership level, and upload a throw video or photos for automated written form feedback. Light blue and green design with a yellow disc. Similar to an ultimate frisbee training or sports coaching page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
@@ -67,9 +69,61 @@ summary small{font:500 .95rem var(--body);color:var(--muted);margin-left:auto;al
 details p{margin:.7rem 0 0;max-width:62ch}
 .drills{max-width:820px}
 .steps{max-width:62ch;padding-left:1.25rem;margin:0 0 2.5rem}.steps li{margin-bottom:.6rem}
-.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}.plans>div{border-top:4px solid var(--grass);padding-top:.8rem}.plans h3{font-size:1.2rem;margin-bottom:.4rem}.plans p{margin:0}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:1.25rem}.plans>div{border-top:4px solid var(--grass);padding-top:.8rem}.plans h3{font-size:1.2rem;margin-bottom:.4rem}.plans p{margin:0}
 form.book{display:grid;gap:1rem;max-width:560px}form.book label{display:grid;gap:.3rem;font:700 .9rem var(--head)}form.book input,form.book select,form.book textarea{font:400 1rem var(--body);padding:.65rem .8rem;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}form.book button{justify-self:start;border:0;cursor:pointer}
 @media (max-width:820px){.plans{grid-template-columns:1fr}}
+button.btn{border:0;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:.75rem 1.3rem;margin-left:.5rem}
+.btn.ghost:hover{background:var(--ink);color:var(--sky)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem 1.25rem}
+.gallery figure{margin:0;min-width:0}
+.gallery .wide{grid-column:span 2}
+.gallery .full{grid-column:1/-1}
+.gallery svg{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line);background:var(--paper)}
+.gallery figcaption{font-size:.95rem;color:var(--muted);margin-top:.6rem;max-width:52ch}
+.aigrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(1.5rem,4vw,3rem);align-items:start}
+.aigrid h2{max-width:16ch}
+.tips{margin:0;padding-left:1.1rem;color:var(--muted);max-width:46ch}.tips li{margin-bottom:.6rem}
+.aipanel{background:var(--sky);border:1px solid var(--line);border-radius:20px;padding:1.1rem;display:grid;gap:.9rem;min-width:0}
+.aictl{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.fld{display:grid;gap:.3rem;font:700 .9rem var(--head)}
+.fld select{font:400 1rem var(--body);padding:.6rem .7rem;border:2px solid var(--ink);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+.drop{position:relative;border:2px dashed var(--ink);border-radius:16px;padding:1.75rem 1rem;text-align:center;background:var(--paper);cursor:pointer;display:grid;gap:.3rem;justify-items:center}
+.drop strong{font:700 1.1rem var(--head)}.drop span{color:var(--muted);font-size:.95rem}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop.over{background:var(--field);border-color:var(--grass)}
+.drop:focus-within{outline:3px solid var(--grass);outline-offset:3px}
+.frames{display:flex;gap:.4rem;overflow-x:auto}
+.frames:empty{display:none}
+.frames img{height:64px;width:auto;border-radius:6px;border:1px solid var(--line);flex:none}
+.row{display:flex;gap:.6rem;flex-wrap:wrap}.row .btn.ghost{margin-left:0}
+.note{margin:0;font-size:.92rem;color:var(--muted);min-height:1.4em}
+.out{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.out h4{font:700 1rem var(--head);margin:1rem 0 .2rem}.out h4:first-child{margin-top:0}.out p{margin:0 0 .3rem}
+@media (max-width:820px){.gallery,.aigrid,.aictl{grid-template-columns:1fr}.gallery .wide,.gallery .full{grid-column:auto}}
+.previewbar{background:var(--paper);border-block:1px solid var(--line);font:500 .9rem var(--head)}
+.previewbar .wrap{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding-block:.6rem}
+.previewbar .seg{width:min(100%,340px)}
+.levels{grid-column:1/-1;display:grid;gap:1rem;margin-top:1rem}
+.level{border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.25rem;background:var(--sky)}
+.level header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.level h3{font-size:1.2rem;margin:0}
+.badge{font:700 .8rem var(--head);padding:.2rem .65rem;border-radius:999px;border:2px solid var(--ink)}
+.level.open .badge{background:var(--grass);border-color:var(--grass);color:#fff}
+.teaser{margin:.5rem 0 0;color:var(--muted)}
+.level .gate{margin:.9rem 0 0}
+.level .content{margin-top:1rem;display:grid;gap:1.1rem}
+.level .content h4{font:700 1rem var(--head);margin:0 0 .3rem}
+.level .content p,.level .content ul,.level .content ol{margin:0}
+.level .content ul{padding-left:1.2rem}
+.level .content li{margin-bottom:.4rem}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:1.25rem}
+.tiers>div{border-top:4px solid var(--grass);padding-top:.8rem;display:flex;flex-direction:column;gap:.7rem;align-items:flex-start}
+.tiers h3{font-size:1.3rem}
+.tiers ul{margin:0;padding-left:1.1rem}
+.tiers li{margin-bottom:.3rem}
+.aipanel[inert]{opacity:.45}
 footer{padding:2.5rem 0 3rem;color:var(--muted);font-size:.95rem}
 footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 @media (max-width:820px){.hero,.panel{grid-template-columns:1fr}nav{gap:1rem}.controls{grid-template-columns:1fr}summary small{display:none}}
@@ -82,15 +136,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
     <svg width="38" height="30" viewBox="0 0 38 30" aria-hidden="true"><path d="M3 27C8 8 20 4 33 5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5"/><ellipse cx="31" cy="6" rx="6" ry="2.8" fill="#FFC22E" stroke="currentColor" stroke-width="2" transform="rotate(-12 31 6)"/></svg>
     FlightPath
   </a>
-  <nav aria-label="Main"><a href="#simulator">Simulator</a><a href="#throws">Throws</a><a href="#coaching">Coaching</a><a href="#book">Book</a></nav>
+  <nav aria-label="Main"><a href="#simulator">Simulator</a><a href="#throws">Throws</a><a href="#coaching">Coaching</a><a href="#ai">AI form check</a><a href="#membership">Membership</a><a href="#book">Book</a></nav>
 </div></header>
+<div class="previewbar"><div class="wrap"><span>Preview membership levels:</span><div class="seg" id="tierSeg" role="group" aria-label="Preview as"><button type="button" aria-pressed="true" data-tier="1">Visitor</button><button type="button" aria-pressed="false" data-tier="2">Player</button><button type="button" aria-pressed="false" data-tier="3">Pro</button></div></div></div>
 
 <main>
 <div class="wrap hero" id="simulator">
   <div>
     <h1>Better throwing form, coached one-on-one.</h1>
     <p class="lede">I coach players on the backhand, forehand, and hammer. Try the simulator to see how release angle and power bend a flight, then book a session to fix your own throw.</p>
-    <a class="btn" href="#book">Book a session</a>
+    <a class="btn" href="#book">Book a session</a> <a class="btn ghost" href="#ai">Try the AI form check</a>
   </div>
   <div class="sim">
     <svg id="field" viewBox="0 0 800 420" role="img" aria-label="Top-down view of a field showing the flight path of a disc toward a target ring">
@@ -113,6 +168,47 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   </div>
 </div>
 
+<section id="gallery"><div class="wrap">
+  <h2>The throw at a glance</h2>
+  <p class="sub">The grip, the motion, and the flight, drawn from the cues in the next section.</p>
+  <div class="gallery">
+    <figure class="wide">
+      <svg viewBox="0 0 720 260" role="img" aria-label="Illustration of a backhand in three frames: reaching back, pulling across the chest, and releasing toward the target">
+        <rect y="215" width="720" height="45" fill="var(--field)"/>
+        <line x1="0" y1="215" x2="720" y2="215" stroke="var(--grass)" stroke-width="3"/>
+        <g fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(130 0)"><circle cx="0" cy="70" r="12" fill="var(--ink)" stroke="none"/><path d="M0 86L-4 150M-4 150L-26 214M-4 150L22 214" stroke-width="7"/><path d="M0 102L-34 118L-62 112" stroke-width="6"/><ellipse cx="-72" cy="111" rx="16" ry="5" fill="#FFC22E" stroke-width="3" transform="rotate(-10 -72 111)"/></g>
+          <g transform="translate(350 0)"><circle cx="0" cy="70" r="12" fill="var(--ink)" stroke="none"/><path d="M0 86L0 150M0 150L-14 214M0 150L34 214" stroke-width="7"/><path d="M0 102L26 122L2 132" stroke-width="6"/><ellipse cx="-8" cy="134" rx="16" ry="5" fill="#FFC22E" stroke-width="3"/></g>
+          <g transform="translate(540 0)"><circle cx="4" cy="70" r="12" fill="var(--ink)" stroke="none"/><path d="M4 86L8 150M8 150L-18 214M8 150L52 214" stroke-width="7"/><path d="M4 102L48 100L86 92" stroke-width="6"/><ellipse cx="100" cy="90" rx="16" ry="5" fill="#FFC22E" stroke-width="3" transform="rotate(-8 100 90)"/><path d="M122 84L152 80M122 96L148 96" stroke-width="3" opacity=".5"/></g>
+        </g>
+        <g font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="15" fill="var(--ink)" text-anchor="middle"><text x="130" y="245">Reach</text><text x="350" y="245">Pull across</text><text x="560" y="245">Release</text></g>
+      </svg>
+      <figcaption>A backhand in three frames: reach back, pull across the chest, release toward the target.</figcaption>
+    </figure>
+    <figure>
+      <svg viewBox="0 0 300 260" role="img" aria-label="Top view of a disc with a thumb on top and an index finger along the rim">
+        <rect width="300" height="260" fill="var(--field)"/>
+        <circle cx="140" cy="130" r="96" fill="#FFC22E" stroke="var(--ink)" stroke-width="5"/>
+        <circle cx="140" cy="130" r="72" fill="none" stroke="var(--ink)" stroke-width="2.5" opacity=".6"/>
+        <circle cx="140" cy="130" r="44" fill="none" stroke="var(--ink)" stroke-width="2.5" opacity=".6"/>
+        <rect x="127" y="72" width="28" height="74" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
+        <rect x="218" y="104" width="26" height="70" rx="13" fill="var(--paper)" stroke="var(--ink)" stroke-width="4" transform="rotate(-8 231 139)"/>
+      </svg>
+      <figcaption>Backhand grip from above: thumb on top, index finger along the rim.</figcaption>
+    </figure>
+    <figure class="full">
+      <svg viewBox="0 0 1080 260" role="img" aria-label="Illustration of a disc leaving a thrower's hand, arcing through the air, and landing on a target ring">
+        <rect y="200" width="1080" height="60" fill="var(--field)"/>
+        <line x1="0" y1="200" x2="1080" y2="200" stroke="var(--grass)" stroke-width="3"/>
+        <g fill="none" stroke="var(--grass)" stroke-width="3"><ellipse cx="1000" cy="226" rx="46" ry="12"/><ellipse cx="1000" cy="226" rx="20" ry="5"/></g>
+        <g fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round"><circle cx="90" cy="112" r="12" fill="var(--ink)" stroke="none"/><path d="M90 128L94 168M94 168L74 200M94 168L118 200" stroke-width="7"/><path d="M92 140L130 132L160 120" stroke-width="6"/><path d="M180 114C400 10 780 10 966 194" stroke-width="3" stroke-dasharray="2 10" opacity=".7"/><ellipse cx="172" cy="116" rx="18" ry="6" fill="#FFC22E" stroke-width="3" transform="rotate(-10 172 116)"/><ellipse cx="968" cy="196" rx="18" ry="6" fill="#FFC22E" stroke-width="3" transform="rotate(24 968 196)"/></g>
+        <g font-family="Bricolage Grotesque, sans-serif" font-weight="700" font-size="15" fill="var(--ink)" text-anchor="middle"><text x="100" y="240">Release</text><text x="1000" y="252">Target</text></g>
+      </svg>
+      <figcaption>The flight: a slight hyzer release lets the disc arc out and settle onto the target.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
 <section class="alt" id="throws"><div class="wrap">
   <h2>The three throws I coach</h2>
   <p class="sub">These are the cues I start with in every session. Work through them in order and fix the first one that feels off.</p>
@@ -125,16 +221,106 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
     <div><h3>Grip</h3><p>Index finger along the rim, thumb on top, remaining fingers curled under the edge. Hold it firmly enough that it doesn’t slip, loosely enough that your wrist can snap.</p>
     <div class="mistake"><strong>Common mistake:</strong> throwing with only the arm. If your back foot never pivots, the disc wobbles and floats.</div></div>
     <div><h3>Cues</h3><ol><li>Turn your shoulders to the target before you reach back.</li><li>Step out with the foot opposite your throwing arm, toes pointing at the target.</li><li>Pull the disc across your chest with the elbow leading, not the hand.</li><li>Snap the wrist at the end and finish with your fingers pointing where the disc should go.</li></ol></div>
+    <div class="levels">
+      <div class="level" data-need="2">
+        <header><h3>Level 2: Player</h3><span class="badge">Locked</span></header>
+        <p class="teaser">Fixes for the three most common backhand faults, plus a four-week drill plan.</p>
+        <p class="gate"><a class="btn" href="#membership">Unlock with Player</a></p>
+        <div class="content" hidden>
+          <div><h4>Fix the fault</h4><ul>
+            <li><strong>Wobbling disc:</strong> you are releasing before the wrist snaps. Hold the pull a beat longer and finish with your fingers pointing at the target.</li>
+            <li><strong>Floating throw:</strong> the nose is tipped up at release. Keep the disc level through the pull and release it flat.</li>
+            <li><strong>Drifting off line:</strong> check the disc angle at release. Start with the outside edge slightly down, then adjust a little at a time.</li></ul></div>
+          <div><h4>Four-week plan</h4><ol>
+            <li>Pivot and grip at 10 meters. Ten clean throws a session.</li>
+            <li>Add the step at 15 meters and film one throw each session.</li>
+            <li>Throw flat, hyzer, and inside-out at 20 meters, aiming at a cone.</li>
+            <li>Throw off a fake, pivoting out and releasing with a partner pressuring you.</li></ol></div>
+        </div>
+      </div>
+      <div class="level" data-need="3">
+        <header><h3>Level 3: Pro</h3><span class="badge">Locked</span></header>
+        <p class="teaser">Lines around a mark, more power, and a coach review of your video.</p>
+        <p class="gate"><a class="btn" href="#membership">Unlock with Pro</a></p>
+        <div class="content" hidden>
+          <div><h4>Go further</h4><ul>
+            <li><strong>Around the mark:</strong> release a low hyzer to curve the disc around a defender and back toward your receiver.</li>
+            <li><strong>More power:</strong> lengthen the pull and rotate your hips before your arm. Power comes from the legs and hips first.</li>
+            <li><strong>On the move:</strong> practice releasing while stepping, since most game throws do not start from a stand-still.</li></ul></div>
+          <div><h4>Coach review</h4><p>Send me a video of your backhand and I will review it and tell you the one thing to change first.</p></div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="panel" id="p-forehand" role="tabpanel" aria-labelledby="tab-forehand" hidden>
     <div><h3>Grip</h3><p>Index and middle fingers together under the rim, thumb on top, pinching the edge. Your fingers steer and your wrist supplies the spin.</p>
     <div class="mistake"><strong>Common mistake:</strong> letting the elbow flare out. It tips the nose up and the disc floats short of the target.</div></div>
     <div><h3>Cues</h3><ol><li>Stand side-on to the target with your elbow close to your ribs.</li><li>Lead with the elbow, then whip the forearm through.</li><li>Keep the wrist loose until the moment of release.</li><li>Finish with your throwing hand pointing at the target.</li></ol></div>
+    <div class="levels">
+      <div class="level" data-need="2">
+        <header><h3>Level 2: Player</h3><span class="badge">Locked</span></header>
+        <p class="teaser">Fixes for the three most common forehand faults, plus a four-week drill plan.</p>
+        <p class="gate"><a class="btn" href="#membership">Unlock with Player</a></p>
+        <div class="content" hidden>
+          <div><h4>Fix the fault</h4><ul>
+            <li><strong>Flared elbow:</strong> the nose tips up and the disc floats short. Keep your elbow close to your ribs until the forearm whips through.</li>
+            <li><strong>Wobble:</strong> a tight grip stops the wrist from snapping. Loosen your hold until the moment of release.</li>
+            <li><strong>Landing short:</strong> you are stopping the throw early. Follow through until your hand points at the target.</li></ul></div>
+          <div><h4>Four-week plan</h4><ol>
+            <li>Grip and wrist flick at 5 meters, no arm swing.</li>
+            <li>Add the elbow and forearm at 10 meters.</li>
+            <li>Full motion at 15 meters, aiming at a cone.</li>
+            <li>Vary the release angle at 20 meters and note where each one lands.</li></ol></div>
+        </div>
+      </div>
+      <div class="level" data-need="3">
+        <header><h3>Level 3: Pro</h3><span class="badge">Locked</span></header>
+        <p class="teaser">Curving forehands, more power, and a coach review of your video.</p>
+        <p class="gate"><a class="btn" href="#membership">Unlock with Pro</a></p>
+        <div class="content" hidden>
+          <div><h4>Go further</h4><ul>
+            <li><strong>Inside-out curve:</strong> tilt the disc so the outside edge is high at release to bend the flight back toward the middle.</li>
+            <li><strong>More power:</strong> turn your hips toward the target before the elbow leads, then let the forearm whip through.</li>
+            <li><strong>Low break:</strong> throw a flat, low forehand to get around a mark without giving the defender a read.</li></ul></div>
+          <div><h4>Coach review</h4><p>Send me a video of your forehand and I will review it and tell you the one thing to change first.</p></div>
+        </div>
+      </div>
+    </div>
   </div>
   <div class="panel" id="p-hammer" role="tabpanel" aria-labelledby="tab-hammer" hidden>
     <div><h3>Grip</h3><p>Hold it like a forehand, but with the disc raised above your shoulder and tilted about 45 degrees. The disc flips over in flight, so a clean tilt at release matters more than power.</p>
     <div class="mistake"><strong>Common mistake:</strong> releasing too early. The disc tumbles and drops instead of gliding.</div></div>
     <div><h3>Cues</h3><ol><li>Reach back behind your head, elbow bent, disc tilted.</li><li>Step toward the target and rotate your torso as you bring the elbow forward.</li><li>Chop down and forward, snapping the wrist at release.</li><li>Aim higher than feels natural. The disc arcs, then drops.</li></ol></div>
+    <div class="levels">
+      <div class="level" data-need="2">
+        <header><h3>Level 2: Player</h3><span class="badge">Locked</span></header>
+        <p class="teaser">Fixes for the three most common hammer faults, plus a four-week drill plan.</p>
+        <p class="gate"><a class="btn" href="#membership">Unlock with Player</a></p>
+        <div class="content" hidden>
+          <div><h4>Fix the fault</h4><ul>
+            <li><strong>Tumbling disc:</strong> you are releasing too early. Wait until your elbow has come forward, then snap.</li>
+            <li><strong>Disc does not flip:</strong> the tilt is too flat. Raise the disc to about 45 degrees before the chop.</li>
+            <li><strong>Landing short:</strong> aim higher than feels natural. The hammer arcs up and then drops.</li></ul></div>
+          <div><h4>Four-week plan</h4><ol>
+            <li>Grip and tilt at 8 meters, focusing only on a clean flip.</li>
+            <li>Aim high at 12 meters and watch the arc.</li>
+            <li>Hit a target at 15 meters, adjusting the tilt one step at a time.</li>
+            <li>Throw to a moving partner at 20 meters.</li></ol></div>
+        </div>
+      </div>
+      <div class="level" data-need="3">
+        <header><h3>Level 3: Pro</h3><span class="badge">Locked</span></header>
+        <p class="teaser">Wind, arcs, game use, and a coach review of your video.</p>
+        <p class="gate"><a class="btn" href="#membership">Unlock with Pro</a></p>
+        <div class="content" hidden>
+          <div><h4>Go further</h4><ul>
+            <li><strong>Wind:</strong> the hammer is sensitive to wind. Into a headwind, lower the arc. With a tailwind, aim higher and expect extra distance.</li>
+            <li><strong>Tilt control:</strong> a steeper tilt makes a taller, shorter arc. A shallower tilt flies flatter and farther.</li>
+            <li><strong>In a game:</strong> use it to go over a defender or a stack when a flat throw would be blocked.</li></ul></div>
+          <div><h4>Coach review</h4><p>Send me a video of your hammer and I will review it and tell you the one thing to change first.</p></div>
+        </div>
+      </div>
+    </div>
   </div>
 </div></section>
 
@@ -143,9 +329,44 @@ footer .wrap{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
   <p class="sub">Most throwing problems come from one or two habits. The goal of every session is to find yours and replace it.</p>
   <ol class="steps"><li>Send me a short phone video of your throw, from the side and from behind.</li><li>I review it and pick the first thing to fix.</li><li>We work on it together in a session, in person or over video.</li><li>You leave with two or three drills to repeat, and we check your progress next time.</li></ol>
   <div class="plans">
+    <div><h3>AI form check</h3><p>Upload a throw and get written feedback in minutes. Costs much less than a coaching session.</p></div>
     <div><h3>Video form check</h3><p>Send a video and get written feedback with the cues to work on.</p></div>
     <div><h3>One-on-one session</h3><p>A live session focused on one throw, with drills you can take home.</p></div>
     <div><h3>Ongoing coaching</h3><p>Regular sessions with progress checks, for players working toward a specific goal.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="ai"><div class="wrap aigrid">
+  <div>
+    <h2>Get a form check without booking a session</h2>
+    <p class="sub">Drop in a short video or a few photos of one throw. You get written feedback against the same cues I coach, for much less than a session.</p>
+    <ul class="tips">
+      <li>Film from the side with your whole body in frame. Three to six seconds of one throw is plenty.</li>
+      <li>Only still frames are sent for analysis. The video itself is not uploaded.</li>
+      <li>The feedback is automated and based on the cues above. It is not a replacement for a coach watching you in person.</li>
+    </ul>
+    <p class="note gate" id="aiGate">The AI form check is part of Player and Pro. <a href="#membership">See membership</a></p>
+  </div>
+  <div class="aipanel" id="aiPanel">
+    <div class="aictl">
+      <label class="fld" for="throwType">Throw<select id="throwType"><option>Backhand</option><option>Forehand</option><option>Hammer</option></select></label>
+      <label class="fld" for="hand">Throwing hand<select id="hand"><option>Right</option><option>Left</option></select></label>
+    </div>
+    <label class="drop" id="drop" for="clip"><strong>Drop your throw here</strong><span>or tap to choose a video or photos</span><input id="clip" type="file" accept="video/*,image/*" multiple></label>
+    <div class="frames" id="frames"></div>
+    <div class="row"><button class="btn" id="analyze" type="button" disabled>Analyze my throw</button><button class="btn ghost" id="stop" type="button" hidden>Stop</button></div>
+    <p class="note" id="status" aria-live="polite"></p>
+    <div class="out" id="out" aria-live="polite" hidden></div>
+  </div>
+</div></section>
+
+<section id="membership"><div class="wrap">
+  <h2>Memberships</h2>
+  <p class="sub">Start free. Move up when you want fault fixes, a drill plan for each throw, and form checks.</p>
+  <div class="tiers">
+    <div><h3>Visitor</h3><ul><li>Throw simulator</li><li>Grip and cues for all three throws</li><li>Drill library</li></ul></div>
+    <div><h3>Player</h3><ul><li>Everything in Visitor</li><li>Fault fixes and a four-week drill plan for each throw</li><li>AI form check</li></ul><a class="btn" data-join="player" href="#book">Ask about Player</a></div>
+    <div><h3>Pro</h3><ul><li>Everything in Player</li><li>Advanced variations for each throw</li><li>A coach review of a video you send</li></ul><a class="btn" data-join="pro" href="#book">Ask about Pro</a></div>
   </div>
 </div></section>
 
@@ -244,5 +465,115 @@ document.getElementById('bookForm').addEventListener('submit',function(e){
 });
 })();
 </script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var drop=$('drop'),clip=$('clip'),thumbs=$('frames'),go=$('analyze'),stopB=$('stop'),stat=$('status'),out=$('out');
+var frames=[],urls=[],ctl=null,sample=null,maxN=6,busy=false;
+function say(t){stat.textContent=t||''}
+function refresh(){go.disabled=busy||!sample||!frames.length}
+function reset(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[];frames=[];thumbs.textContent=''}
+function thumb(b){var u=URL.createObjectURL(b),im=document.createElement('img');urls.push(u);im.src=u;im.alt='Frame '+frames.length+' of your throw';thumbs.appendChild(im)}
+function pick(list,n){if(list.length<=n)return list;var r=[];for(var i=0;i<n;i++)r.push(list[Math.round(i*(list.length-1)/(n-1))]);return r}
+function grab(file,n){return new Promise(function(res,rej){
+  var v=document.createElement('video'),u=URL.createObjectURL(file),done=false,timer=setTimeout(fail,30000);
+  v.muted=true;v.playsInline=true;v.preload='auto';
+  function fail(){if(done)return;done=true;clearTimeout(timer);URL.revokeObjectURL(u);rej(new Error('video'))}
+  v.onerror=fail;
+  v.onloadedmetadata=async function(){
+    try{
+      var d=v.duration;if(!isFinite(d)||d<=0||!v.videoWidth){fail();return}
+      var s=Math.min(1,960/v.videoWidth),c=document.createElement('canvas');
+      c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);
+      var x=c.getContext('2d'),got=[];
+      for(var i=0;i<n;i++){
+        await new Promise(function(r){v.onseeked=r;v.currentTime=d*(i+0.5)/n});
+        x.drawImage(v,0,0,c.width,c.height);
+        var b=await new Promise(function(r){c.toBlob(r,'image/jpeg',0.85)});
+        if(!b){fail();return}
+        got.push(b);
+      }
+      if(done)return;done=true;clearTimeout(timer);URL.revokeObjectURL(u);res(got);
+    }catch(e){fail()}
+  };
+  v.src=u;
+})}
+async function take(list){
+  list=[].slice.call(list);if(!list.length)return;
+  reset();out.hidden=true;refresh();
+  var vids=list.filter(function(f){return /^video\//.test(f.type)});
+  var imgs=list.filter(function(f){return /^image\/(jpeg|png|webp|gif)$/.test(f.type)});
+  if(!vids.length&&!imgs.length){say('Choose a video, or JPEG, PNG or WebP photos.');return}
+  var blobs;
+  try{
+    if(vids.length){say('Picking frames from your video...');blobs=await grab(vids[0],maxN)}
+    else blobs=pick(imgs,maxN);
+  }catch(e){say('This browser could not read that video. Upload 3 to 6 photos from the throw instead, or try another file.');return}
+  blobs.forEach(function(b){frames.push(b);thumb(b)});
+  say(frames.length+(frames.length===1?' frame':' frames')+' ready to analyze.');refresh();
+}
+function why(e){var c=e&&e.code;
+  if(c==='not_granted')return 'Allow Claude to run the check when asked, then try again.';
+  if(c==='rate_limited')return 'Too many checks in a short time. Wait a bit, then try again.';
+  if(c==='image_rejected')return 'One of the images could not be used. Try different photos or another video.';
+  if(c==='session_expired')return 'Sign in to Claude again, then try once more.';
+  if(c==='refused')return 'The check could not be run on these frames. Try a clearer clip.';
+  return 'Something went wrong. Try again in a moment.'}
+function render(t){out.textContent='';t.split('\n').forEach(function(l){l=l.trim();if(!l)return;var h=/^[^.!?]{3,40}:$/.test(l),el=document.createElement(h?'h4':'p');el.textContent=h?l.slice(0,-1):l;out.appendChild(el)})}
+go.addEventListener('click',async function(){
+  if(!sample||!frames.length||busy)return;
+  busy=true;ctl=new AbortController();refresh();stopB.hidden=false;out.hidden=false;out.textContent='Thinking...';say('');
+  var type=$('throwType').value,hand=$('hand').value.toLowerCase(),ref=$('p-'+type.toLowerCase()).innerText;
+  var prompt='You are giving form feedback on a frisbee '+type.toLowerCase()+' thrown by a '+hand+'-handed player. The '+frames.length+' images are still frames from one throw, in time order from first to last.\n\nReference cues from the coach who runs this site:\n'+ref+'\n\nRules: comment only on what you can actually see. If the camera angle, blur or cropping hides something, say so instead of guessing. Refer to frames by number. Do not identify anyone, do not comment on body shape, and give no medical advice.\n\nAnswer in plain text with no markdown symbols, under 220 words. Use exactly these four headings, each on its own line ending with a colon, each followed by one or two short sentences:\nWhat is working:\nFix this first:\nThen work on:\nTry this drill:\nUnder the drill heading, suggest one drill and name the cue it targets.';
+  try{
+    var r=await sample(prompt,{images:frames,signal:ctl.signal,onText:function(u){render(u.text)}});
+    render(r.text);if(r.truncated)say('The feedback was cut short. Try again with fewer frames.');
+  }catch(e){
+    if(e&&e.code==='cancelled'){if(e.text)render(e.text);else out.hidden=true}
+    else{out.hidden=true;say(why(e))}
+  }finally{busy=false;ctl=null;stopB.hidden=true;refresh()}
+});
+stopB.addEventListener('click',function(){if(ctl)ctl.abort()});
+['dragenter','dragover'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over')})});
+['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over')})});
+drop.addEventListener('drop',function(e){take(e.dataTransfer.files)});
+clip.addEventListener('change',function(){take(clip.files);clip.value=''});
+(async function(){
+  try{sample=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){sample=null}
+  if(!sample){say('The AI form check needs Claude, which is not available in this view. You can still book a session below.');refresh();return}
+  try{var lim=await sample.limits();if(!lim.images){sample=null;say('Image analysis is not available in this view. You can still book a session below.');refresh();return}maxN=Math.min(6,lim.images.maxCount)}catch(e){}
+  refresh();
+})();
+})();
+</script>
+<script>
+(function(){
+// Paste your payment links here (for example a Stripe Payment Link) to turn the buttons into "Join".
+var PAYMENT_LINKS={player:'',pro:''};
+var tier=1;
+function apply(){
+  [].forEach.call(document.querySelectorAll('.level'),function(l){
+    var open=tier>=Number(l.dataset.need);
+    l.classList.toggle('open',open);
+    l.querySelector('.content').hidden=!open;
+    l.querySelector('.gate').hidden=open;
+    l.querySelector('.badge').textContent=open?'Unlocked':'Locked';
+  });
+  document.getElementById('aiPanel').toggleAttribute('inert',tier<2);
+  document.getElementById('aiGate').hidden=tier>=2;
+  [].forEach.call(document.querySelectorAll('#tierSeg button'),function(b){b.setAttribute('aria-pressed',Number(b.dataset.tier)===tier)});
+}
+document.getElementById('tierSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;tier=Number(b.dataset.tier);apply();
+});
+[].forEach.call(document.querySelectorAll('[data-join]'),function(a){
+  var k=a.dataset.join,link=PAYMENT_LINKS[k];
+  if(link){a.href=link;a.textContent='Join '+(k==='pro'?'Pro':'Player')}
+});
+apply();
+})();
+</script>
 </body>
 </html>
+
+</body></html>
