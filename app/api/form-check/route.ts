@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
   if (!checked.ok) return json({ error: checked.reason + " Try picking the frames again." }, 400);
 
   // Daily limits (atomic), then the paid AI call.
-  const slot = await reserve(m.userId, m.plan, body.throwType, body.hand, checked.frames.length);
+  const slot = await reserve(m.userId, m.plan, body.throwType, body.hand, body.shot, checked.frames.length);
   if (!slot.ok) {
     const error =
       slot.reason === "user_limit"
@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
         createdAt: new Date().toISOString(),
         throwType: body.throwType,
         hand: body.hand,
+        shot: body.shot,
         frameCount: checked.frames.length,
         feedback: result.feedback,
       },

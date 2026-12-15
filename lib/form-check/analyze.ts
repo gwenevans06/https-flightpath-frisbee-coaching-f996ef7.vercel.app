@@ -80,6 +80,18 @@ export async function analyzeThrow(req: FormCheckRequest, frames: CheckedFrame[]
 
 /** Enforce the limits the prompt asks for (the schema can't), and drop invalid frame numbers. */
 function tidy(f: FormFeedback, frameCount: number): FormFeedback {
+  if (!f.assessable) {
+    // Unusable footage: never show coaching sections, whatever the model returned.
+    return {
+      ...f,
+      areas: AREAS.map((a) => ({ area: a, status: "not visible" as const, note: f.areas.find((x) => x.area === a)?.note || "Not visible in these frames." })),
+      working: [],
+      fixFirst: null,
+      thenWorkOn: [],
+      drill: null,
+      limitations: f.limitations.slice(0, 4),
+    };
+  }
   const fr = (list: number[]) => [...new Set(list.filter((n) => n >= 1 && n <= frameCount))].sort((a, b) => a - b);
   const areas = AREAS.map(
     (a) => f.areas.find((x) => x.area === a) ?? { area: a, status: "not visible" as const, note: "Not assessed in this analysis." },
@@ -101,6 +113,23 @@ async function mockAnalysis(req: FormCheckRequest, frames: CheckedFrame[]): Prom
     return { ok: false, billed: false, userMessage: "The AI is busy right now. Please try again in a minute.", logReason: "mock error" };
   }
   const n = frames.length;
+  if (req.note.includes("[mock-unusable]")) {
+    return {
+      ok: true, model: "mock", inputTokens: 0, outputTokens: 0,
+      feedback: tidy({
+        assessable: false,
+        summary: "[TEST FEEDBACK, not real AI] These frames show a field from high above, not a player throwing.",
+        areas: AREAS.map((area) => ({ area, status: "good" as const, note: "Too far away to see." })),
+        working: [{ point: "should be removed", frames: [1] }],
+        fixFirst: { issue: "should be removed", evidence: "", why: "", cue: "", frames: [] },
+        thenWorkOn: [],
+        drill: { id: "pivot", how: "should be removed" },
+        limitations: ["Film from the side, about 5 meters away, with your whole body in frame."],
+        confidence: "high",
+      }, n),
+    };
+  }
+  const low = req.note.includes("[mock-low]");
   return {
     ok: true,
     model: "mock",
@@ -126,7 +155,7 @@ async function mockAnalysis(req: FormCheckRequest, frames: CheckedFrame[]): Prom
         thenWorkOn: [{ issue: "Finish toward the target.", cue: "Point where it should go.", frames: [n] }],
         drill: { id: "pivot", how: "Ten slow throws, starting each one with a hip turn." },
         limitations: ["Test data only.", "Still frames cannot show spin or flight."],
-        confidence: "medium",
+        confidence: low ? "low" : "medium",
       },
       n,
     ),

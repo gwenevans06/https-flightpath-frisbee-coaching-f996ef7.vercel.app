@@ -4,6 +4,7 @@ import LogoutButton from "@/components/LogoutButton";
 import { requireSession } from "@/lib/auth";
 import { PLANS, type Plan } from "@/lib/auth-options";
 import { getUsage, listForUser } from "@/lib/form-check/store";
+import { SHOT_LABEL } from "@/lib/form-check/schema";
 
 const PLAN_LABEL: Record<Plan, string> = { visitor: "Visitor", player: "Player", pro: "Pro" };
 
@@ -69,8 +70,13 @@ export default async function DashboardPage() {
                   {checks.map((c, i) => (
                     <details key={c.id} className="fc-item" open={i === 0}>
                       <summary><span>
-                        <strong>{c.throwType[0].toUpperCase() + c.throwType.slice(1)}</strong> · {formatWhen(c.createdAt)}
-                        {c.feedback.fixFirst ? <span className="note"> · Fix first: {c.feedback.fixFirst.issue}</span> : null}
+                        <strong>{c.throwType[0].toUpperCase() + c.throwType.slice(1)}</strong>
+                        {c.shot && c.shot !== "unsure" ? ` (${SHOT_LABEL[c.shot].toLowerCase()})` : ""} · {formatWhen(c.createdAt)}
+                        {c.feedback.assessable && c.feedback.fixFirst ? (
+                          <span className="note"> · Fix first: {c.feedback.fixFirst.issue}</span>
+                        ) : (
+                          <span className="note"> · Unable to assess</span>
+                        )}
                       </span></summary>
                       <FormCheckResult check={c} showMeta={false} />
                     </details>

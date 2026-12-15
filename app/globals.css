@@ -190,3 +190,6 @@ nav{flex-wrap:wrap;row-gap:.1rem}
 .fc h4{font:700 1rem var(--head);margin:1rem 0 .2rem}.fc p{margin:0 0 .35rem;max-width:none}
 .fc-item,.fc-areas{border-top:1px solid var(--line)}
 .fc-item[open] summary{margin-bottom:.6rem}
+.fc-shot{grid-column:1/-1}.fc-shot .note{font-weight:400}
+.fc-caution{border-left:4px solid var(--disc);padding:.35rem 0 .35rem .75rem;margin:.4rem 0 .6rem}
+.fc-label{font:700 .85rem var(--head);color:var(--muted)}

@@ -9,6 +9,17 @@ import { DRILL_IDS } from "./drills";
 export const THROW_TYPES = ["backhand", "forehand", "hammer"] as const;
 export const HANDS = ["right", "left"] as const;
 export type ThrowType = (typeof THROW_TYPES)[number];
+/** What the member says they were trying to throw (optional). Lets the AI judge release angle against intent. */
+export const SHOTS = ["unsure", "flat", "outside-in", "inside-out", "high-release", "low-release"] as const;
+export type Shot = (typeof SHOTS)[number];
+export const SHOT_LABEL: Record<Shot, string> = {
+  unsure: "Not sure / not saying",
+  flat: "Flat",
+  "outside-in": "Outside-in (hyzer)",
+  "inside-out": "Inside-out",
+  "high-release": "High release",
+  "low-release": "Low release",
+};
 export type Hand = (typeof HANDS)[number];
 
 /** Frame limits. Frames are JPEG stills made in the browser; the video never leaves the device. */
@@ -26,6 +37,7 @@ export const FRAME_RULES = {
 export const FormCheckRequest = z.object({
   throwType: z.enum(THROW_TYPES),
   hand: z.enum(HANDS),
+  shot: z.enum(SHOTS).optional().default("unsure"),
   note: z.string().max(FRAME_RULES.noteMax).optional().default(""),
   source: z.enum(["video", "photos"]),
   frames: z
@@ -71,8 +83,8 @@ export const FormFeedback = z.object({
   fixFirst: z
     .object({
       issue: z.string().describe("The single most important thing to fix"),
-      evidence: z.string().describe("What you actually see, with frame numbers"),
-      why: z.string().describe("How it affects the flight or consistency"),
+      evidence: z.string().describe("Only what is visible in the frames, with frame numbers. No claims about disc flight."),
+      why: z.string().describe("The likely effect, worded as likely (\"tends to\", \"often\"), never as an observed flight result"),
       cue: z.string().describe("One short cue the player can say to themselves"),
       frames: z.array(z.number().int()),
     })
@@ -91,7 +103,7 @@ export const FormFeedback = z.object({
   limitations: z
     .array(z.string())
     .describe("1 to 4 honest limits of this analysis: camera angle, blur, missing moments, what stills cannot show"),
-  confidence: z.enum(["low", "medium", "high"]),
+  confidence: z.enum(["low", "medium", "high"]).describe("How clearly the frames show the mechanics. Use low when angle, blur, distance or missing moments limit what you can see."),
 });
 export type FormFeedback = z.infer<typeof FormFeedback>;
 
@@ -101,6 +113,7 @@ export type SavedFormCheck = {
   createdAt: string;
   throwType: ThrowType;
   hand: Hand;
+  shot: Shot | null;
   frameCount: number;
   feedback: FormFeedback;
 };

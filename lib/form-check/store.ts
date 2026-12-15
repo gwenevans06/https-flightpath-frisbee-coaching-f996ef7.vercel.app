@@ -1,6 +1,6 @@
 import "server-only";
 import { pool, type Plan } from "../auth-options";
-import type { FormCheckUsage, FormFeedback, Hand, SavedFormCheck, ThrowType } from "./schema";
+import type { FormCheckUsage, FormFeedback, Hand, SavedFormCheck, Shot, ThrowType } from "./schema";
 
 /*
  * Saved form checks and the daily limits.
@@ -55,7 +55,7 @@ export type Reservation =
  * records a "pending" analysis. A database lock makes simultaneous requests wait their
  * turn, so nobody can get past the limit by clicking many times at once.
  */
-export async function reserve(userId: string, plan: Plan, throwType: ThrowType, hand: Hand, frameCount: number): Promise<Reservation> {
+export async function reserve(userId: string, plan: Plan, throwType: ThrowType, hand: Hand, shot: Shot, frameCount: number): Promise<Reservation> {
   const db = await pool.connect();
   try {
     await db.query("begin");
@@ -76,9 +76,9 @@ export async function reserve(userId: string, plan: Plan, throwType: ThrowType, 
       return { ok: false, reason: "site_limit", usage: usage(rows[0].mine) };
     }
     const ins = await db.query<{ id: string }>(
-      `insert into form_check ("userId", day, status, "throwType", hand, "frameCount")
-       values ($1, (now() at time zone '${TZ}')::date, 'pending', $2, $3, $4) returning id`,
-      [userId, throwType, hand, frameCount],
+      `insert into form_check ("userId", day, status, "throwType", hand, shot, "frameCount")
+       values ($1, (now() at time zone '${TZ}')::date, 'pending', $2, $3, $4, $5) returning id`,
+      [userId, throwType, hand, shot, frameCount],
     );
     await db.query("commit");
     return { ok: true, id: ins.rows[0].id, usage: usage(rows[0].mine + 1) };
@@ -101,9 +101,11 @@ export async function fail(id: string, billed: boolean, reason: string) {
   await pool.query(`update form_check set status = $2, error = $3 where id = $1`, [id, billed ? "error_billed" : "error", reason.slice(0, 300)]);
 }
 
+/** Saved checks for ONE account. The only way history is read: always filtered by the logged-in user's id. */
 export async function listForUser(userId: string, limit = 50): Promise<SavedFormCheck[]> {
-  const { rows } = await pool.query<{ id: string; createdAt: Date; throwType: ThrowType; hand: Hand; frameCount: number; feedback: FormFeedback }>(
-    `select id, "createdAt", "throwType", hand, "frameCount", feedback from form_check
+  if (!userId) return [];
+  const { rows } = await pool.query<{ id: string; createdAt: Date; throwType: ThrowType; hand: Hand; shot: Shot | null; frameCount: number; feedback: FormFeedback }>(
+    `select id, "createdAt", "throwType", hand, shot, "frameCount", feedback from form_check
       where "userId" = $1 and status = 'done' order by "createdAt" desc limit $2`,
     [userId, limit],
   );

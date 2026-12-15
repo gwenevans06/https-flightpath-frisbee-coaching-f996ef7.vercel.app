@@ -12,7 +12,7 @@
 import { useEffect, useRef, useState } from "react";
 import FormCheckResult from "./FormCheckResult";
 import { useTier } from "./TierProvider";
-import { FRAME_RULES, type FormCheckUsage, type SavedFormCheck } from "@/lib/form-check/schema";
+import { FRAME_RULES, SHOT_LABEL, SHOTS, type FormCheckUsage, type SavedFormCheck, type Shot } from "@/lib/form-check/schema";
 
 type Frame = { label: string; caption: string; data: string; url: string };
 
@@ -50,6 +50,7 @@ export default function AiFormCheck() {
   const locked = tier < 2;
   const [throwType, setThrowType] = useState<"backhand" | "forehand" | "hammer">("backhand");
   const [hand, setHand] = useState<"right" | "left">("right");
+  const [shot, setShot] = useState<Shot>("unsure");
   const [note, setNote] = useState("");
   const [videoUrl, setVideoUrl] = useState("");
   const [duration, setDuration] = useState(0);
@@ -189,7 +190,7 @@ export default function AiFormCheck() {
       const r = await fetch("/api/form-check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ throwType, hand, note, source, frames: frames.map((f) => ({ label: f.label, data: f.data })) }),
+        body: JSON.stringify({ throwType, hand, shot, note, source, frames: frames.map((f) => ({ label: f.label, data: f.data })) }),
       });
       const j = await r.json().catch(() => ({}));
       if (j.usage) setUsage(j.usage);
@@ -248,6 +249,12 @@ export default function AiFormCheck() {
               <option value="left">Left</option>
             </select>
           </label>
+          <label className="fld fc-shot" htmlFor="shot">
+            <span>Shot you were going for <span className="note">(optional)</span></span>
+            <select id="shot" value={shot} onChange={(e) => { setShot(e.target.value as Shot); setResult(null); }}>
+              {SHOTS.map((s) => <option key={s} value={s}>{SHOT_LABEL[s]}</option>)}
+            </select>
+          </label>
         </div>
         <label
           className={over ? "drop over" : "drop"}
@@ -303,7 +310,7 @@ export default function AiFormCheck() {
               <textarea id="fcnote" rows={2} maxLength={FRAME_RULES.noteMax} value={note} onChange={(e) => setNote(e.target.value)} placeholder="For example: my backhands keep floating" />
             </label>
             <p className="note fc-disclose" id="fcDisclose">
-              <strong>Before you analyze:</strong> these {frames.length} still frames, your throw type, throwing hand and note are sent to
+              <strong>Before you analyze:</strong> these {frames.length} still frames, your throw type, throwing hand, intended shot and note are sent to
               Anthropic&rsquo;s Claude AI, an outside service, to produce the feedback. Your video is not uploaded. FlightPath saves only the
               written feedback and its date to your dashboard; the frames are not stored.
             </p>

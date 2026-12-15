@@ -16,6 +16,7 @@ create table if not exists form_check (
   "outputTokens" int,
   error text
 );
+alter table form_check add column if not exists shot text check (shot in ('unsure','flat','outside-in','inside-out','high-release','low-release'));
 create index if not exists form_check_user_created on form_check ("userId", "createdAt" desc);
 create index if not exists form_check_day on form_check (day);
 `;

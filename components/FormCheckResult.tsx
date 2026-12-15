@@ -1,5 +1,5 @@
 import { drillAnchor, drillById } from "@/lib/form-check/drills";
-import type { SavedFormCheck } from "@/lib/form-check/schema";
+import { SHOT_LABEL, type SavedFormCheck } from "@/lib/form-check/schema";
 
 /* Shows one form check in the four FlightPath feedback sections. Used on the homepage and dashboard. */
 
@@ -23,10 +23,19 @@ export default function FormCheckResult({ check, showMeta = true }: { check: Sav
     <div className="fc">
       {showMeta && (
         <p className="note fc-meta">
-          {NAME[check.throwType]} · {check.hand}-handed · {check.frameCount} frames · {formatWhen(check.createdAt)} · confidence: {f.confidence}
+          {NAME[check.throwType]}
+          {check.shot && check.shot !== "unsure" ? ` (${SHOT_LABEL[check.shot].toLowerCase()})` : ""} · {check.hand}-handed · {check.frameCount} frames ·{" "}
+          {formatWhen(check.createdAt)} · {f.assessable ? `Confidence: ${f.confidence}` : "Unable to assess"}
         </p>
       )}
+      {!showMeta && <p className="note fc-meta">{f.assessable ? `Confidence: ${f.confidence}` : "Unable to assess"}</p>}
       <p className="fc-summary">{f.summary}</p>
+      {f.assessable && f.confidence === "low" && (
+        <p className="fc-caution">
+          <strong>Low confidence:</strong> the frames don&rsquo;t show your mechanics clearly, so treat these points as things to check, not
+          certain faults. A clearer side-on video will give firmer feedback.
+        </p>
+      )}
 
       {f.assessable ? (
         <>
@@ -41,7 +50,8 @@ export default function FormCheckResult({ check, showMeta = true }: { check: Sav
             <>
               <h4>Fix this first</h4>
               <p><strong>{f.fixFirst.issue}</strong><Frames list={f.fixFirst.frames} /></p>
-              <p>{f.fixFirst.evidence} {f.fixFirst.why}</p>
+              <p><span className="fc-label">What I see:</span> {f.fixFirst.evidence}</p>
+              <p><span className="fc-label">Likely effect:</span> {f.fixFirst.why}</p>
               <p className="fc-cue">Cue: &ldquo;{f.fixFirst.cue}&rdquo;</p>
             </>
           )}
@@ -67,7 +77,7 @@ export default function FormCheckResult({ check, showMeta = true }: { check: Sav
           )}
         </>
       ) : (
-        <p className="fc-cue">These frames couldn&rsquo;t be coached reliably. See the tips below, then try another clip.</p>
+        <p className="fc-caution"><strong>Unable to assess:</strong> these frames don&rsquo;t show a throw clearly enough to coach. See the tips below, then try another clip.</p>
       )}
 
       <details className="fc-areas">
@@ -85,7 +95,7 @@ export default function FormCheckResult({ check, showMeta = true }: { check: Sav
       <ul className="fc-limits">
         {f.limitations.map((l, i) => <li key={i}>{l}</li>)}
       </ul>
-      <p className="note">Automated feedback from still frames, not a coach watching you in person.</p>
+      <p className="note">Automated feedback from still frames. It describes body positions it can see; anything about how the disc flies is a likely effect, not something it watched. It is not a coach watching you in person.</p>
     </div>
   );
 }
