@@ -119,6 +119,7 @@ if (stripeOn) {
   // doesn't stop the build: Stripe notifications are refused (503) until it is added.
   if (stripeHook && !stripeHook.startsWith("whsec_")) problems.push('STRIPE_WEBHOOK_SECRET should start with "whsec_".');
   report.push(`Stripe prices: ${stripePrices.player && stripePrices.pro ? "set" : "MISSING"}`);
+  if (where === "preview" && !stripeHook) problems.push("STRIPE_WEBHOOK_SECRET (the webhook signing secret, whsec_...) is missing for previews.");
   report.push(`STRIPE_WEBHOOK_SECRET: ${stripeHook ? "set" : "not set yet (Stripe notifications are switched off until it is added)"}`);
 }
 
@@ -199,6 +200,27 @@ if (stripeOn && !problems.length) {
     }
     if (stripePrices.player === stripePrices.pro) problems.push("STRIPE_PRICE_PLAYER and STRIPE_PRICE_PRO are the same price.");
     if (!problems.length) report.push(`Stripe (${keyKind} mode) key and prices: OK`);
+
+    // Previews: Stripe must have an enabled webhook pointing at this project's preview address,
+    // listening for every event FlightPath needs, and carrying the right Vercel bypass code
+    // (compared here, never printed).
+    if (where === "preview" && !problems.length) {
+      const NEEDED = ["checkout.session.completed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "customer.subscription.paused", "customer.subscription.resumed", "invoice.paid", "invoice.payment_failed"];
+      const isPreviewHook = (u) => { try { const x = new URL(u); return x.protocol === "https:" && /^flightpath-frisbee-coaching-f996ef71a9-.+-flight-path\.vercel\.app$/.test(x.hostname) && x.pathname === "/api/stripe/webhook"; } catch { return false; } };
+      const hooks = (await stripe.webhookEndpoints.list({ limit: 100 })).data.filter((h) => isPreviewHook(h.url) && h.livemode === false);
+      const bypass = clean(process.env.VERCEL_AUTOMATION_BYPASS_SECRET);
+      if (!hooks.length) problems.push("Stripe has no test-mode webhook pointing at the preview address (…/api/stripe/webhook). Check the Endpoint URL in Stripe → Developers → Webhooks.");
+      for (const h of hooks) {
+        const name = `Stripe webhook for ${new URL(h.url).hostname}`;
+        if (h.status !== "enabled") problems.push(`${name} is disabled in Stripe.`);
+        const missing = h.enabled_events.includes("*") ? [] : NEEDED.filter((e) => !h.enabled_events.includes(e));
+        if (missing.length) problems.push(`${name} is missing these events: ${missing.join(", ")}.`);
+        const code = new URL(h.url).searchParams.get("x-vercel-protection-bypass");
+        if (!code) problems.push(`${name} has no x-vercel-protection-bypass code, so Vercel's preview login will block Stripe.`);
+        else if (bypass && code !== bypass) problems.push(`${name} has a Vercel bypass code that doesn't match the one in Vercel (Settings → Deployment Protection). Copy it again.`);
+        if (!missing.length && code && (!bypass || code === bypass) && h.status === "enabled") report.push(`Stripe webhook for the preview: OK (enabled, all ${NEEDED.length} events, bypass code ${bypass ? "matches" : "present"})`);
+      }
+    }
   } catch (e) {
     problems.push(
       e && e.type === "StripeAuthenticationError"
