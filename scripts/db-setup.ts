@@ -8,6 +8,7 @@
 import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { authOptions, databaseUrl, DEMO_ACCOUNT, DEMO_ENABLED, pool } from "../lib/auth-options.ts";
+import { FORM_CHECK_TABLE_SQL } from "../lib/form-check/sql.ts";
 
 async function main() {
   const url = databaseUrl();
@@ -22,8 +23,11 @@ async function main() {
     console.log("Creating/updating tables: " + [...new Set(pending.map((t) => t.table))].join(", "));
     await migrations.runMigrations();
   } else {
-    console.log("Tables are already up to date.");
+    console.log("Account tables are already up to date.");
   }
+  // FlightPath's own table for saved AI form checks (written feedback only, no images).
+  await pool.query(FORM_CHECK_TABLE_SQL);
+  console.log("Form check table is ready.");
 
   // 2. Demo account: TEST environment only. Never created in production.
   if (!DEMO_ENABLED) {

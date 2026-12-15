@@ -77,6 +77,17 @@ if (outbox) {
   report.push(`SMTP_USER: ${smtpUser ? "set" : "MISSING"} | SMTP_PASSWORD: ${smtpPass ? "set" : "MISSING"}`);
 }
 
+// 3c. AI form check (Anthropic API key)
+const aiKey = clean(process.env.ANTHROPIC_API_KEY);
+const aiMock = where === "local" && clean(process.env.AI_TRANSPORT) === "mock";
+if (aiMock) {
+  report.push("AI form check: local test mode (fake answers, no paid calls; any API key is not used)");
+} else {
+  if (!aiKey) problems.push("ANTHROPIC_API_KEY (for the AI form check) is missing.");
+  else if (!aiKey.startsWith("sk-ant-")) problems.push(`ANTHROPIC_API_KEY doesn't look like an Anthropic API key (it should start with "sk-ant-"; this one is ${aiKey.length} characters).`);
+  report.push(`ANTHROPIC_API_KEY: ${aiKey ? "set" : "MISSING"}`);
+}
+
 // 4. The database is reachable and the tables exist
 if (db && !problems.length) {
   const client = new pg.Client({ connectionString: db.toString(), connectionTimeoutMillis: 15000 });
@@ -88,7 +99,11 @@ if (db && !problems.length) {
     const names = cols.rows.map((r) => r.column_name);
     if (!names.length) problems.push(`The tables don't exist yet in "${db.pathname.slice(1)}". Run the database setup script.`);
     else if (!names.includes("plan")) problems.push(`The "user" table is missing the plan column. Run the database setup script.`);
-    else report.push("Database connection and tables: OK");
+    else {
+      const fc = await client.query(`select to_regclass('public.form_check') as t`);
+      if (!fc.rows[0].t) problems.push(`The form_check table doesn't exist yet in "${db.pathname.slice(1)}". Run the database setup script.`);
+      else report.push("Database connection and tables: OK");
+    }
   } catch (e) {
     problems.push(`Could not connect to the database (${e.code || "error"}). Check ${dbVar}.`);
   } finally {
@@ -111,6 +126,23 @@ if (!outbox && smtpUser && smtpPass && !problems.length) {
     );
   } finally {
     t.close();
+  }
+}
+
+// 6. Anthropic accepts the API key (a free model lookup; no AI request is made, nothing is billed)
+if (aiKey && !aiMock && !problems.length) {
+  const { default: Anthropic } = await import("@anthropic-ai/sdk");
+  try {
+    await new Anthropic({ apiKey: aiKey, timeout: 15000, maxRetries: 1 }).models.retrieve("claude-opus-5-5");
+    report.push("AI key (Anthropic): OK");
+  } catch (e) {
+    problems.push(
+      e instanceof Anthropic.AuthenticationError
+        ? "Anthropic rejected ANTHROPIC_API_KEY. Check it was copied completely and hasn't been deleted."
+        : e instanceof Anthropic.NotFoundError
+          ? "This Anthropic account can't use the AI model FlightPath needs."
+          : `Could not reach Anthropic to check the key (${(e && e.status) || "connection error"}).`,
+    );
   }
 }
 

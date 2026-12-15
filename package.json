@@ -12,12 +12,14 @@
     "prebuild": "node --env-file-if-exists=.env.local scripts/check-env.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "better-auth": "^1.7.30",
     "next": "^16.5.1",
     "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

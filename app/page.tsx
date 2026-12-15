@@ -1,5 +1,7 @@
 import AiFormCheck from "@/components/AiFormCheck";
+import { DRILLS, drillAnchor } from "@/lib/form-check/drills";
 import BookForm from "@/components/BookForm";
+import OpenDrillFromLink from "@/components/OpenDrillFromLink";
 import Simulator from "@/components/Simulator";
 import ThrowLessons from "@/components/ThrowLessons";
 import { TierProvider } from "@/components/TierProvider";
@@ -167,22 +169,13 @@ export default async function Home() {
           <div className="wrap drills">
             <h2>Drills I assign between sessions</h2>
             <p className="sub">Each drill isolates one part of the throw, so the work you do on your own keeps building on what we cover together.</p>
-            <details open>
-              <summary>Pivot drill <small>5 minutes</small></summary>
-              <p>Stand with your feet shoulder-width apart and take slow backhands at a target 10 meters away. Pivot on the back foot every time. If the disc doesn&rsquo;t spin cleanly, shorten the reach and slow down.</p>
-            </details>
-            <details>
-              <summary>Kneeling throws <small>5 minutes</small></summary>
-              <p>Kneel on both knees and throw to a partner 8 meters away. With your legs out of the throw, you can feel how much the wrist and forearm contribute to spin.</p>
-            </details>
-            <details>
-              <summary>Hyzer line drill <small>10 minutes</small></summary>
-              <p>Throw ten backhands at a cone 20 meters away with a slight hyzer, then ten flat. Mark where each one lands. The gap between the two groups shows how much release angle changes your flight.</p>
-            </details>
-            <details>
-              <summary>Fifteen-meter catch <small>10 minutes</small></summary>
-              <p>Throw twenty discs to a partner at 15 meters, aiming for chest height. Your partner calls out whether each one arrived high, low, or flat. Adjust your release one cue at a time.</p>
-            </details>
+            <OpenDrillFromLink />
+            {DRILLS.map((d, i) => (
+              <details key={d.id} id={drillAnchor(d.id)} open={i === 0}>
+                <summary>{d.name} <small>{d.minutes} minutes</small></summary>
+                <p>{d.text}</p>
+              </details>
+            ))}
           </div>
         </section>
 
