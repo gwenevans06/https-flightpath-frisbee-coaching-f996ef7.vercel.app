@@ -115,9 +115,11 @@ if (stripeOn) {
     if (!id) problems.push(`${name} (the Stripe price ID for ${plan === "pro" ? "Pro" : "Player"}) is missing.`);
     else if (!id.startsWith("price_")) problems.push(`${name} should be a price ID starting with "price_" (not a product ID "prod_..."; this one starts with "${id.slice(0, 5)}").`);
   }
-  if (!stripeHook) problems.push("STRIPE_WEBHOOK_SECRET (the webhook signing secret) is missing.");
-  else if (!stripeHook.startsWith("whsec_")) problems.push('STRIPE_WEBHOOK_SECRET should start with "whsec_".');
-  report.push(`Stripe prices and webhook secret: ${stripePrices.player && stripePrices.pro && stripeHook ? "set" : "MISSING"}`);
+  // The webhook secret can only be created once the site's address exists, so a missing one
+  // doesn't stop the build: Stripe notifications are refused (503) until it is added.
+  if (stripeHook && !stripeHook.startsWith("whsec_")) problems.push('STRIPE_WEBHOOK_SECRET should start with "whsec_".');
+  report.push(`Stripe prices: ${stripePrices.player && stripePrices.pro ? "set" : "MISSING"}`);
+  report.push(`STRIPE_WEBHOOK_SECRET: ${stripeHook ? "set" : "not set yet (Stripe notifications are switched off until it is added)"}`);
 }
 
 // 4. The database is reachable and the tables exist
