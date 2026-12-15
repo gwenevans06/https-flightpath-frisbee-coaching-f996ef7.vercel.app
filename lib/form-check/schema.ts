@@ -118,4 +118,13 @@ export type SavedFormCheck = {
   feedback: FormFeedback;
 };
 
-export type FormCheckUsage = { limit: number; used: number; remaining: number; resetsAt: string };
+/** Daily and billing-month allowance. remaining = what can still be used right now (the smaller of the two). */
+export type FormCheckUsage = {
+  limit: number; // per day
+  used: number; // today
+  remaining: number;
+  resetsAt: string;
+  monthLimit: number;
+  monthUsed: number;
+  monthResetsAt: string;
+};

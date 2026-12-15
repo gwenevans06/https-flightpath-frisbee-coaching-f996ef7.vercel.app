@@ -7,7 +7,7 @@ export type Tier = 1 | 2 | 3;
 
 export const PLAN_TIER: Record<Plan, Tier> = { visitor: 1, player: 2, pro: 3 };
 
-export type Membership = { signedIn: boolean; plan: Plan; tier: Tier };
+export type Membership = { signedIn: boolean; plan: Plan; tier: Tier; userId: string | null };
 
 /**
  * The visitor's real membership, read on the server from their session and the
@@ -16,10 +16,10 @@ export type Membership = { signedIn: boolean; plan: Plan; tier: Tier };
  */
 export async function getMembership(): Promise<Membership> {
   const session = await getSession();
-  if (!session) return { signedIn: false, plan: "visitor", tier: 1 };
+  if (!session) return { signedIn: false, plan: "visitor", tier: 1, userId: null };
   const raw = (session.user as { plan?: string }).plan;
   const plan: Plan = PLANS.includes(raw as Plan) ? (raw as Plan) : "visitor";
-  return { signedIn: true, plan, tier: PLAN_TIER[plan] };
+  return { signedIn: true, plan, tier: PLAN_TIER[plan], userId: session.user.id };
 }
 
 /** True if this membership may see content that needs `need`. */

@@ -88,6 +88,38 @@ if (aiMock) {
   report.push(`ANTHROPIC_API_KEY: ${aiKey ? "set" : "MISSING"}`);
 }
 
+// 3d. Stripe payments. Test keys only on previews and this computer; the live site only ever
+//     takes a LIVE key, and only once STRIPE_LIVE_PAYMENTS is "enabled". A test key on the live
+//     site stops the build, so test payments can never give production memberships.
+const stripeKey = clean(process.env.STRIPE_SECRET_KEY);
+const stripePrices = { player: clean(process.env.STRIPE_PRICE_PLAYER), pro: clean(process.env.STRIPE_PRICE_PRO) };
+const stripeHook = clean(process.env.STRIPE_WEBHOOK_SECRET);
+const stripeLocalApi = where === "local" ? clean(process.env.STRIPE_API_BASE) : "";
+const keyKind = /^(sk|rk)_live_/.test(stripeKey) ? "live" : /^(sk|rk)_test_/.test(stripeKey) ? "test" : stripeKey ? "unknown" : "none";
+let stripeOn = false;
+if (where === "production") {
+  if (keyKind === "test") problems.push("STRIPE_SECRET_KEY on the live site is a TEST key. Remove it from Production: test payments must never give real memberships.");
+  else if (keyKind === "unknown") problems.push("STRIPE_SECRET_KEY doesn't look like a Stripe secret key.");
+  else if (keyKind === "live" && clean(process.env.STRIPE_LIVE_PAYMENTS) === "enabled") stripeOn = true;
+  report.push(`Stripe payments: ${stripeOn ? "LIVE (real money)" : "off on the live site (no live key, or not switched on)"}`);
+} else {
+  if (keyKind === "live") problems.push("STRIPE_SECRET_KEY is a LIVE key. Previews and local copies may only use a Stripe test key (sk_test_...).");
+  else if (keyKind === "unknown") problems.push(`STRIPE_SECRET_KEY doesn't look like a Stripe test secret key (it should start with "sk_test_"; this one is ${stripeKey.length} characters).`);
+  else if (keyKind === "test") stripeOn = true;
+  else if (where === "preview") problems.push("STRIPE_SECRET_KEY (Stripe test secret key) is missing for previews.");
+  report.push(`STRIPE_SECRET_KEY: ${keyKind === "none" ? "MISSING" : keyKind === "test" ? "set (test mode)" : "set"}`);
+}
+if (stripeOn) {
+  for (const [plan, id] of Object.entries(stripePrices)) {
+    const name = plan === "pro" ? "STRIPE_PRICE_PRO" : "STRIPE_PRICE_PLAYER";
+    if (!id) problems.push(`${name} (the Stripe price ID for ${plan === "pro" ? "Pro" : "Player"}) is missing.`);
+    else if (!id.startsWith("price_")) problems.push(`${name} should be a price ID starting with "price_" (not a product ID "prod_..."; this one starts with "${id.slice(0, 5)}").`);
+  }
+  if (!stripeHook) problems.push("STRIPE_WEBHOOK_SECRET (the webhook signing secret) is missing.");
+  else if (!stripeHook.startsWith("whsec_")) problems.push('STRIPE_WEBHOOK_SECRET should start with "whsec_".');
+  report.push(`Stripe prices and webhook secret: ${stripePrices.player && stripePrices.pro && stripeHook ? "set" : "MISSING"}`);
+}
+
 // 4. The database is reachable and the tables exist
 if (db && !problems.length) {
   const client = new pg.Client({ connectionString: db.toString(), connectionTimeoutMillis: 15000 });
@@ -101,7 +133,9 @@ if (db && !problems.length) {
     else if (!names.includes("plan")) problems.push(`The "user" table is missing the plan column. Run the database setup script.`);
     else {
       const fc = await client.query(`select to_regclass('public.form_check') as t`);
+      const bt = await client.query(`select to_regclass('public.billing') as b, to_regclass('public.access_grant') as g`);
       if (!fc.rows[0].t) problems.push(`The form_check table doesn't exist yet in "${db.pathname.slice(1)}". Run the database setup script.`);
+      else if (!bt.rows[0].b || !bt.rows[0].g) problems.push(`The billing tables don't exist yet in "${db.pathname.slice(1)}". Run the database setup script.`);
       else report.push("Database connection and tables: OK");
     }
   } catch (e) {
@@ -142,6 +176,34 @@ if (aiKey && !aiMock && !problems.length) {
         : e instanceof Anthropic.NotFoundError
           ? "This Anthropic account can't use the AI model FlightPath needs."
           : `Could not reach Anthropic to check the key (${(e && e.status) || "connection error"}).`,
+    );
+  }
+}
+
+// 7. Stripe accepts the key and both prices are right (free lookups; nothing is charged)
+if (stripeOn && !problems.length) {
+  const { default: Stripe } = await import("stripe");
+  const api = stripeLocalApi ? new URL(stripeLocalApi) : null;
+  const stripe = new Stripe(stripeKey, { timeout: 15000, maxNetworkRetries: 1, ...(api ? { host: api.hostname, port: Number(api.port), protocol: api.protocol.replace(":", "") } : {}) });
+  const expected = { player: 999, pro: 1999 };
+  try {
+    for (const [plan, id] of Object.entries(stripePrices)) {
+      const label = plan === "pro" ? "Pro" : "Player";
+      const price = await stripe.prices.retrieve(id);
+      if (price.livemode !== (keyKind === "live")) problems.push(`The ${label} price is from the other Stripe mode (test vs live). Copy it again with the Test mode switch on.`);
+      if (!price.active) problems.push(`The ${label} price is archived in Stripe.`);
+      if (price.type !== "recurring" || price.recurring?.interval !== "month" || price.recurring?.interval_count !== 1) problems.push(`The ${label} price isn't a monthly recurring price.`);
+      if (price.currency !== "usd" || price.unit_amount !== expected[plan]) problems.push(`The ${label} price should be $${(expected[plan] / 100).toFixed(2)} USD a month (Stripe has ${price.unit_amount != null ? (price.unit_amount / 100).toFixed(2) : "?"} ${String(price.currency).toUpperCase()}).`);
+    }
+    if (stripePrices.player === stripePrices.pro) problems.push("STRIPE_PRICE_PLAYER and STRIPE_PRICE_PRO are the same price.");
+    if (!problems.length) report.push(`Stripe (${keyKind} mode) key and prices: OK`);
+  } catch (e) {
+    problems.push(
+      e && e.type === "StripeAuthenticationError"
+        ? "Stripe rejected STRIPE_SECRET_KEY. Check it was copied completely (Developers → API keys, Test mode)."
+        : e && e.code === "resource_missing"
+          ? "Stripe can't find one of the price IDs. Check STRIPE_PRICE_PLAYER and STRIPE_PRICE_PRO were copied with Test mode on."
+          : `Could not reach Stripe to check the settings (${(e && (e.statusCode || e.code)) || "connection error"}).`,
     );
   }
 }

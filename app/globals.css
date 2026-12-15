@@ -193,3 +193,11 @@ nav{flex-wrap:wrap;row-gap:.1rem}
 .fc-shot{grid-column:1/-1}.fc-shot .note{font-weight:400}
 .fc-caution{border-left:4px solid var(--disc);padding:.35rem 0 .35rem .75rem;margin:.4rem 0 .6rem}
 .fc-label{font:700 .85rem var(--head);color:var(--muted)}
+
+/* Membership prices and plan buttons */
+.tier-price{margin:0;font-family:var(--head)}
+.tier-price strong{font-size:1.5rem}
+.plan-current{margin:0;display:flex;gap:.6rem;align-items:center}
+.plan-error{display:block;color:#b42318}
+.billing-actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-top:.6rem}
+.billing-actions .btn.ghost{margin-left:0}

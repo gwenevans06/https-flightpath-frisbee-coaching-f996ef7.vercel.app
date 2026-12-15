@@ -9,6 +9,8 @@ import { betterAuth } from "better-auth";
 import { getMigrations } from "better-auth/db/migration";
 import { authOptions, databaseUrl, DEMO_ACCOUNT, DEMO_ENABLED, pool } from "../lib/auth-options.ts";
 import { FORM_CHECK_TABLE_SQL } from "../lib/form-check/sql.ts";
+import { BILLING_TABLES_SQL } from "../lib/billing/sql.ts";
+import { recomputePlan } from "../lib/billing/access.ts";
 
 async function main() {
   const url = databaseUrl();
@@ -28,6 +30,9 @@ async function main() {
   // FlightPath's own table for saved AI form checks (written feedback only, no images).
   await pool.query(FORM_CHECK_TABLE_SQL);
   console.log("Form check table is ready.");
+  // Stripe subscriptions, and access given by FlightPath (demo / grader) kept separate from payments.
+  await pool.query(BILLING_TABLES_SQL);
+  console.log("Billing tables are ready.");
 
   // 2. Demo account: TEST environment only. Never created in production.
   if (!DEMO_ENABLED) {
@@ -56,7 +61,14 @@ async function main() {
     ]);
     console.log("Demo account already existed; password reset to the demo password.");
   }
-  await pool.query('update "user" set "emailVerified" = true, plan = $2 where email = $1', [email, DEMO_ACCOUNT.plan]);
+  const { rows } = await pool.query<{ id: string }>('update "user" set "emailVerified" = true where email = $1 returning id', [email]);
+  // Full access comes from a FlightPath access grant, not from Stripe, so it can't be lost to billing changes.
+  await pool.query(
+    `insert into access_grant ("userId", plan, reason) values ($1, $2, 'demo account (test environment only)')
+     on conflict ("userId") do update set plan = excluded.plan, reason = excluded.reason, "expiresAt" = null`,
+    [rows[0].id, DEMO_ACCOUNT.plan],
+  );
+  await recomputePlan(pool, rows[0].id);
   console.log(`Demo account is email-verified and has the "${DEMO_ACCOUNT.plan}" plan (full paid access).`);
 }
 

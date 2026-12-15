@@ -72,10 +72,13 @@ export async function POST(req: NextRequest) {
   // Daily limits (atomic), then the paid AI call.
   const slot = await reserve(m.userId, m.plan, body.throwType, body.hand, body.shot, checked.frames.length);
   if (!slot.ok) {
+    const resetDay = new Date(slot.usage.monthResetsAt).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/New_York" });
     const error =
       slot.reason === "user_limit"
         ? `You've used all ${slot.usage.limit} of today's form checks. They reset at midnight Eastern time.`
-        : "The form check has reached its limit for today across all members. Please try again tomorrow.";
+        : slot.reason === "month_limit"
+          ? `You've used all ${slot.usage.monthLimit} form checks for this billing month. They reset on ${resetDay}.`
+          : "The form check has reached its limit for today across all members. Please try again tomorrow.";
     return json({ error, usage: slot.usage }, 429);
   }
 

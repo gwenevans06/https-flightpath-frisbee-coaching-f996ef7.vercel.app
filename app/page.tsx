@@ -6,26 +6,18 @@ import Simulator from "@/components/Simulator";
 import ThrowLessons from "@/components/ThrowLessons";
 import { TierProvider } from "@/components/TierProvider";
 import { getMembership } from "@/lib/membership";
+import PlanButton from "@/components/PlanButton";
+import { PLAN_INFO } from "@/lib/billing/plans";
+import { planButtonState } from "@/lib/billing/state";
 
 // Paste your payment links here (for example a Stripe Payment Link) to turn the buttons into "Join".
 // (Stripe checkout will replace this in a later feature.)
-const PAYMENT_LINKS: Record<"player" | "pro", string> = { player: "", pro: "" };
-
-function JoinButton({ plan }: { plan: "player" | "pro" }) {
-  const link = PAYMENT_LINKS[plan];
-  const name = plan === "pro" ? "Pro" : "Player";
-  return (
-    <a className="btn" data-join={plan} href={link || "#book"}>
-      {link ? "Join " + name : "Ask about " + name}
-    </a>
-  );
-}
-
 const label = { fontFamily: "Bricolage Grotesque, sans-serif", fontWeight: 700, fontSize: 15, fill: "var(--ink)", textAnchor: "middle" } as const;
 
 export default async function Home() {
   // Membership is read on the server from the visitor's account; paid lessons are only sent if allowed.
   const membership = await getMembership();
+  const planState = await planButtonState(membership, membership.userId);
   return (
     <TierProvider tier={membership.tier} signedIn={membership.signedIn}>
 
@@ -156,11 +148,11 @@ export default async function Home() {
         <section id="membership">
           <div className="wrap">
             <h2>Memberships</h2>
-            <p className="sub">Start free. Move up when you want fault fixes, a drill plan for each throw, and form checks.</p>
+            <p className="sub">Start free. Move up when you want fault fixes, a drill plan for each throw, and form checks. Paid plans renew monthly; cancel any time and keep access until the end of the month you paid for.</p>
             <div className="tiers">
-              <div><h3>Visitor</h3><ul><li>Throw simulator</li><li>Grip and cues for all three throws</li><li>Drill library</li></ul></div>
-              <div><h3>Player</h3><ul><li>Everything in Visitor</li><li>Fault fixes and a four-week drill plan for each throw</li><li>AI form check</li></ul><JoinButton plan="player" /></div>
-              <div><h3>Pro</h3><ul><li>Everything in Player</li><li>Advanced variations for each throw</li><li>A coach review of a video you send</li></ul><JoinButton plan="pro" /></div>
+              <div><h3>Visitor</h3><p className="tier-price"><strong>Free</strong></p><ul><li>Throw simulator</li><li>Grip and cues for all three throws</li><li>Drill library</li></ul></div>
+              <div><h3>Player</h3><p className="tier-price"><strong>{PLAN_INFO.player.price}</strong> a month</p><ul><li>Everything in Visitor</li><li>Fault fixes and a four-week drill plan for each throw</li><li>AI form check: {PLAN_INFO.player.daily} a day, up to {PLAN_INFO.player.monthly} a month</li></ul><PlanButton plan="player" state={planState} /></div>
+              <div><h3>Pro</h3><p className="tier-price"><strong>{PLAN_INFO.pro.price}</strong> a month</p><ul><li>Everything in Player</li><li>Advanced variations for each throw</li><li>AI form check: {PLAN_INFO.pro.daily} a day, up to {PLAN_INFO.pro.monthly} a month</li><li>A coach review of a video you send</li></ul><PlanButton plan="pro" state={planState} /></div>
             </div>
           </div>
         </section>
