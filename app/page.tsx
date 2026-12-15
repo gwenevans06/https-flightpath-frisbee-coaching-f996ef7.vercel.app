@@ -6,6 +6,8 @@ import Simulator from "@/components/Simulator";
 import ThrowLessons from "@/components/ThrowLessons";
 import { TierProvider } from "@/components/TierProvider";
 import { getMembership } from "@/lib/membership";
+import TrialButton from "@/components/TrialButton";
+import { trialSetup } from "@/lib/trial/stripe";
 
 // Paste your payment links here (for example a Stripe Payment Link) to turn the buttons into "Join".
 // (Stripe checkout will replace this in a later feature.)
@@ -184,6 +186,13 @@ export default async function Home() {
             <h2>Book a session</h2>
             <p className="sub">Tell me which throw you want to work on and I&rsquo;ll reply with available times.</p>
             <BookForm />
+            {trialSetup().enabled && (
+              <div className="trial">
+                <h3>Try a trial session for $1</h3>
+                <p>A short one-on-one FlightPath trial session. Pay securely with Stripe; I&rsquo;ll email you to set up a time.</p>
+                <TrialButton />
+              </div>
+            )}
           </div>
         </section>
       </main>

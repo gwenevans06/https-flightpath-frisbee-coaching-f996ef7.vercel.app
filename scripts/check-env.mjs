@@ -146,6 +146,50 @@ if (aiKey && !aiMock && !problems.length) {
   }
 }
 
+// 7. TEMPORARY $1 trial session (class assignment). Live key + live $1 price only on the live
+//    site; test keys only on previews and this computer. Free lookups only; nothing is charged.
+{
+  const trialKey = clean(process.env.STRIPE_TRIAL_SECRET_KEY) || (where === "production" ? "" : clean(process.env.STRIPE_SECRET_KEY));
+  const trialPrice = clean(process.env.STRIPE_TRIAL_PRICE_ID);
+  const kind = /^(sk|rk)_live_/.test(trialKey) ? "live" : /^(sk|rk)_test_/.test(trialKey) ? "test" : trialKey ? "unknown" : "none";
+  let on = false;
+  if (where === "production") {
+    if (kind === "test") problems.push("STRIPE_TRIAL_SECRET_KEY on the live site is a TEST key. The live site needs the live key (sk_live_ or rk_live_).");
+    else if (kind === "unknown") problems.push("STRIPE_TRIAL_SECRET_KEY doesn't look like a Stripe secret or restricted key.");
+    else if (kind === "live" && !trialPrice) problems.push("STRIPE_TRIAL_PRICE_ID (the live $1 price ID) is missing.");
+    else if (kind === "live" && !trialPrice.startsWith("price_")) problems.push(`STRIPE_TRIAL_PRICE_ID should start with "price_" (not "prod_"; this one starts with "${trialPrice.slice(0, 5)}").`);
+    else if (kind === "live") on = true;
+    if (kind === "none" && trialPrice) problems.push("STRIPE_TRIAL_PRICE_ID is set but STRIPE_TRIAL_SECRET_KEY is missing.");
+  } else {
+    if (kind === "live") problems.push("A LIVE Stripe key is set for a preview or local copy. Live keys belong only in Production.");
+    else if (kind === "test") on = true;
+  }
+  report.push(`$1 trial checkout: ${on ? `on (${kind} mode)` : "off"}`);
+  if (on && !problems.length && (kind === "live" || trialPrice)) {
+    const { default: Stripe } = await import("stripe");
+    const api = where === "local" && clean(process.env.STRIPE_API_BASE) ? new URL(clean(process.env.STRIPE_API_BASE)) : null;
+    const stripe = new Stripe(trialKey, { timeout: 15000, maxNetworkRetries: 1, ...(api ? { host: api.hostname, port: Number(api.port), protocol: api.protocol.replace(":", "") } : {}) });
+    try {
+      const p = await stripe.prices.retrieve(trialPrice);
+      if (p.livemode !== (kind === "live")) problems.push(`The trial price is a ${p.livemode ? "live" : "test"}-mode price but the key is ${kind} mode. Copy the price ID with the same mode as the key.`);
+      if (!p.active) problems.push("The trial price is archived in Stripe.");
+      if (p.type !== "one_time") problems.push("The trial price must be a one-time price, not recurring.");
+      if (p.currency !== "usd" || p.unit_amount !== 100) problems.push(`The trial price should be $1.00 USD (Stripe has ${p.unit_amount != null ? (p.unit_amount / 100).toFixed(2) : "?"} ${String(p.currency).toUpperCase()}).`);
+      if (!problems.length) report.push(`$1 trial price (${kind} mode): OK`);
+    } catch (e) {
+      problems.push(
+        e && e.type === "StripeAuthenticationError"
+          ? "Stripe rejected STRIPE_TRIAL_SECRET_KEY. Check it was copied completely."
+          : e && e.type === "StripePermissionError"
+            ? "STRIPE_TRIAL_SECRET_KEY is a restricted key without permission to read Prices. Give it Prices: Read."
+            : e && e.code === "resource_missing"
+              ? "Stripe can't find STRIPE_TRIAL_PRICE_ID with this key. Check both are from live mode (Test mode switch off)."
+              : `Could not reach Stripe to check the trial price (${(e && (e.statusCode || e.code)) || "connection error"}).`,
+      );
+    }
+  }
+}
+
 console.log(`\nFlightPath settings check (${where}):\n  ` + report.join("\n  "));
 if (problems.length) {
   console.error("\nThe build was stopped because:\n  - " + problems.join("\n  - ") + "\n");
